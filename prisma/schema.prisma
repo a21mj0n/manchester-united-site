@@ -38,8 +38,10 @@ model NewsPost {
   tag       String   @default("Yangilik")
   /// Yorliq rangi: red | gold | default
   tagColor  String   @default("default")
-  /// Fon naqshi raqami (1-4)
+  /// Fon naqshi raqami (1-4) — rasm yuklanmagan bo'lsa ishlatiladi
   image     Int      @default(1)
+  /// Yuklangan rasm yo'li (/uploads/<nom>); bo'lsa fon naqshi o'rniga chiqadi
+  imageUrl  String?
   /// Karta pastidagi kichik matn: "Har hafta · Toshkent"
   meta      String   @default("")
   /// Bosh sahifada katta karta sifatida ko'rsatilsinmi

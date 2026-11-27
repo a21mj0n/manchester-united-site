@@ -1,13 +1,26 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { createNews } from "@/lib/news";
-import { parseNewsInput } from "@/lib/news-validate";
+import { newsBodyFromForm, parseNewsInput } from "@/lib/news-validate";
+import { saveUpload } from "@/lib/uploads";
 
-/** POST /api/admin/news — yangi yangilik qo'shish. */
+/**
+ * POST /api/admin/news — yangi yangilik qo'shish.
+ * JSON (rasmsiz) yoki multipart (maydonlar + ixtiyoriy `image` fayli).
+ */
 export async function POST(request: Request) {
   let body: unknown;
+  let file: File | null = null;
+
   try {
-    body = await request.json();
+    if (request.headers.get("content-type")?.includes("multipart/form-data")) {
+      const fd = await request.formData();
+      body = newsBodyFromForm(fd);
+      const f = fd.get("image");
+      if (f instanceof File && f.size > 0) file = f;
+    } else {
+      body = await request.json();
+    }
   } catch {
     return NextResponse.json({ error: "So'rov formati noto'g'ri." }, { status: 400 });
   }
@@ -17,8 +30,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
 
+  let imageUrl: string | null = null;
+  if (file) {
+    const saved = await saveUpload(file);
+    if ("error" in saved) return NextResponse.json({ error: saved.error }, { status: 400 });
+    imageUrl = saved.path;
+  }
+
   try {
-    const created = await createNews(parsed.value);
+    const created = await createNews({ ...parsed.value, imageUrl });
     // Bosh sahifa keshlangan — yangilik darhol ko'rinishi uchun yangilaymiz
     revalidatePath("/");
     return NextResponse.json(created, { status: 201 });

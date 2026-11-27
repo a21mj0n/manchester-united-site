@@ -31,7 +31,16 @@ export default function News({ items }: { items: NewsItem[] }) {
           {items.map((n, i) => {
             const inner = (
               <>
-                <div className={`news__img news__img--${n.image}`} />
+                {n.imageUrl ? (
+                  <div
+                    className="news__img news__img--photo"
+                    style={{ backgroundImage: `url(${n.imageUrl})` }}
+                    role="img"
+                    aria-label={n.title}
+                  />
+                ) : (
+                  <div className={`news__img news__img--${n.image}`} />
+                )}
                 <div className="news__body">
                   <span className={tagClass(n.tagColor)}>{n.tag}</span>
                   <h3>{n.title}</h3>

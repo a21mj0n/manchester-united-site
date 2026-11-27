@@ -39,3 +39,27 @@ export function parseNewsInput(body: unknown): ParseResult {
     },
   };
 }
+
+/**
+ * Multipart formadan kelgan maydonlarni parseNewsInput tushunadigan
+ * ko'rinishga keltiradi. Checkbox'lar "true"/"on"/"1" bo'lsa true.
+ * Rasm fayli bu yerda emas, route'da alohida saqlanadi.
+ */
+export function newsBodyFromForm(fd: FormData): Record<string, unknown> {
+  const str = (k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string) : undefined);
+  const bool = (k: string) => {
+    const v = str(k);
+    if (v === undefined) return undefined;
+    return ["true", "on", "1", "yes"].includes(v.toLowerCase());
+  };
+  return {
+    title: str("title"),
+    excerpt: str("excerpt"),
+    tag: str("tag"),
+    tagColor: str("tagColor"),
+    image: str("image"),
+    meta: str("meta"),
+    featured: bool("featured"),
+    published: bool("published"),
+  };
+}

@@ -20,6 +20,7 @@ import { apiFixtureId } from "./match-id";
 import { fetchStandings as fetchFdStandings, fetchTeamMatches } from "./footballdata";
 import { prisma } from "./prisma";
 import { sendTelegramPhoto, sendTelegramTo, type TelegramPhoto } from "./telegram";
+import { contentTypeFor, readUpload } from "./uploads";
 
 const TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1000;
 /** O'yin kuni posti shu soatdan (Toshkent) oldin yuborilmaydi */
@@ -30,6 +31,9 @@ const RESULT_WINDOW_HOURS = 24;
 const SAME_MATCH_WINDOW_MS = 3 * 60 * 60 * 1000;
 
 const POST_PREFIX = "tg:";
+/** Telegram cheklovlari */
+const CAPTION_LIMIT = 1024;
+const MESSAGE_LIMIT = 4096;
 
 /** Postlar yuboriladigan kanal: env ustun, bo'lmasa config/social.ts */
 export function channelId(): string | null {
@@ -353,11 +357,31 @@ export async function sendNewsToChannel(
   if (!post) return { ok: false, error: "Yangilik topilmadi." };
 
   const text = buildNewsPost(post);
-  const sent = await sendTelegramTo(chat, text);
+  const sent = await sendWithOptionalImage(chat, text, post.imageUrl);
   if (!sent) return { ok: false, error: "Telegram qabul qilmadi — bot kanalda adminmi?" };
 
   await markPosted(newsPostKey(id), text);
   return { ok: true, text };
+}
+
+/**
+ * Yuklangan rasm bo'lsa matnni rasm izohi qilib yuboradi (sendPhoto),
+ * bo'lmasa yoki fayl topilmasa oddiy xabar. Izoh 1024 belgidan uzun
+ * bo'lsa rasm alohida, matn alohida ketadi.
+ */
+async function sendWithOptionalImage(chat: string, text: string, imageUrl: string | null): Promise<boolean> {
+  if (imageUrl) {
+    const name = imageUrl.split("/").pop() ?? "";
+    const data = await readUpload(name);
+    if (data) {
+      const bytes = new Uint8Array(new ArrayBuffer(data.length));
+      bytes.set(data);
+      const photo: TelegramPhoto = { bytes, name, type: contentTypeFor(name) };
+      if (text.length <= CAPTION_LIMIT) return sendTelegramPhoto(chat, photo, text);
+      return (await sendTelegramPhoto(chat, photo, "")) && (await sendTelegramTo(chat, text));
+    }
+  }
+  return sendTelegramTo(chat, text);
 }
 
 /** Kanalga yuborilgan yangiliklar: id → yuborilgan vaqt (ISO). */
@@ -389,10 +413,6 @@ export async function sendChannelTest(): Promise<boolean> {
 }
 
 /* ---------------- Erkin post ---------------- */
-
-/** Telegram cheklovlari */
-const CAPTION_LIMIT = 1024;
-const MESSAGE_LIMIT = 4096;
 
 export interface CustomPostInput {
   /** Post matni. `html` false bo'lsa oddiy matn deb olinadi va ekranlanadi */

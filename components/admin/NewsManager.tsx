@@ -2,7 +2,7 @@
 
 import { Eye, EyeOff, Pencil, Plus, Send, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { formatTashkentDate } from "@/lib/format";
 
 interface Post {
@@ -12,6 +12,8 @@ interface Post {
   tag: string;
   tagColor: string;
   image: number;
+  /** Yuklangan rasm (/uploads/<nom>) yoki null */
+  imageUrl?: string | null;
   meta: string;
   featured: boolean;
   published: boolean;
@@ -25,6 +27,7 @@ const EMPTY: Omit<Post, "id"> = {
   tag: "Yangilik",
   tagColor: "default",
   image: 1,
+  imageUrl: null,
   meta: "",
   featured: false,
   published: true,
@@ -67,20 +70,37 @@ export default function NewsManager({
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [removeImage, setRemoveImage] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+
+  function resetImage() {
+    if (fileRef.current) fileRef.current.value = "";
+    setRemoveImage(false);
+    setPreview(null);
+  }
 
   function startNew() {
     setEditing(null);
     setDraft(EMPTY);
+    resetImage();
     setError("");
     setOpen(true);
   }
 
   function startEdit(post: Post) {
     setEditing(post);
-    const { id: _id, ...rest } = post;
+    const { id: _id, channelSentAt: _sent, ...rest } = post;
     setDraft(rest);
+    resetImage();
     setError("");
     setOpen(true);
+  }
+
+  function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    setPreview(f ? URL.createObjectURL(f) : null);
+    if (f) setRemoveImage(false);
   }
 
   async function save(e: React.FormEvent) {
@@ -91,12 +111,22 @@ export default function NewsManager({
     const url = editing ? `/api/admin/news/${editing.id}` : "/api/admin/news";
     const method = editing ? "PATCH" : "POST";
 
+    // Multipart: matn maydonlari + ixtiyoriy rasm fayli
+    const fd = new FormData();
+    fd.set("title", draft.title);
+    fd.set("excerpt", draft.excerpt);
+    fd.set("tag", draft.tag);
+    fd.set("tagColor", draft.tagColor);
+    fd.set("image", String(draft.image));
+    fd.set("meta", draft.meta);
+    fd.set("featured", String(draft.featured));
+    fd.set("published", String(draft.published));
+    const file = fileRef.current?.files?.[0];
+    if (file) fd.set("image", file);
+    else if (removeImage) fd.set("removeImage", "true");
+
     try {
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(draft),
-      });
+      const res = await fetch(url, { method, body: fd });
       const data = (await res.json()) as { error?: string };
 
       if (!res.ok) {
@@ -196,6 +226,35 @@ export default function NewsManager({
             </label>
           </div>
 
+          <div className="field news-form__image">
+            <span>Rasm (ixtiyoriy, JPG/PNG/WebP, 4 MB gacha) — bo'lsa fon naqshi o'rniga chiqadi</span>
+            {(preview || (draft.imageUrl && !removeImage)) && (
+              <div
+                className="news-form__preview"
+                style={{ backgroundImage: `url(${preview ?? draft.imageUrl})` }}
+                aria-hidden="true"
+              />
+            )}
+            <div className="news-form__image-row">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={onFileChange}
+              />
+              {draft.imageUrl && !preview && (
+                <label className="news-form__remove">
+                  <input
+                    type="checkbox"
+                    checked={removeImage}
+                    onChange={(e) => setRemoveImage(e.target.checked)}
+                  />
+                  Rasmni olib tashlash
+                </label>
+              )}
+            </div>
+          </div>
+
           <label className="field">
             <span>Kichik matn (masalan: Har hafta · Toshkent)</span>
             <input
@@ -245,7 +304,11 @@ export default function NewsManager({
         <div className="news-admin__list">
           {posts.map((p) => (
             <article key={p.id} className={`news-admin${p.published ? "" : " is-hidden"}`}>
-              <div className={`news-admin__thumb news__img--${p.image}`} />
+              {p.imageUrl ? (
+                <div className="news-admin__thumb" style={{ backgroundImage: `url(${p.imageUrl})` }} />
+              ) : (
+                <div className={`news-admin__thumb news__img--${p.image}`} />
+              )}
               <div className="news-admin__body">
                 <div className="news-admin__tags">
                   <span className={`tag${p.tagColor === "red" ? " tag--red" : p.tagColor === "gold" ? " tag--gold" : ""}`}>

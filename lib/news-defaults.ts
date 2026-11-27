@@ -9,6 +9,8 @@ export interface NewsItem {
   tag: string;
   tagColor: string;
   image: number;
+  /** Yuklangan rasm (/uploads/<nom>) — bo'lsa fon naqshi o'rniga chiqadi */
+  imageUrl?: string;
   meta: string;
   featured: boolean;
   /** Tashqi manbadan olingan bo'lsa — nomi va asl maqola havolasi */

@@ -26,6 +26,7 @@ export async function getPublishedNews(): Promise<NewsItem[]> {
       tag: p.tag,
       tagColor: p.tagColor,
       image: p.image,
+      imageUrl: p.imageUrl ?? undefined,
       meta: p.meta,
       featured: p.featured,
       sourceName: p.sourceName ?? undefined,
@@ -48,6 +49,8 @@ export interface NewsInput {
   tag: string;
   tagColor: string;
   image: number;
+  /** Yuklangan rasm yo'li; null — rasm yo'q (fon naqshi) */
+  imageUrl?: string | null;
   meta: string;
   featured: boolean;
   published: boolean;

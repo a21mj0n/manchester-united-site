@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
  * Fayllar /uploads/<nom> yo'li orqali beriladi (app/uploads/[name]/route.ts).
  */
 
-export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 
 const TYPES: Record<string, string> = {
   jpg: "image/jpeg",
@@ -51,7 +51,7 @@ export function contentTypeFor(name: string): string {
 /** Rasmni saqlaydi, /uploads/<nom> yo'lini qaytaradi. Xato bo'lsa matn qaytaradi. */
 export async function saveUpload(file: File): Promise<{ path: string } | { error: string }> {
   if (file.size === 0) return { error: "Fayl bo'sh." };
-  if (file.size > MAX_UPLOAD_BYTES) return { error: "Rasm 2 MB dan katta bo'lmasin." };
+  if (file.size > MAX_UPLOAD_BYTES) return { error: "Rasm 4 MB dan katta bo'lmasin." };
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   const ext = detectExt(bytes);

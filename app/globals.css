@@ -258,6 +258,11 @@ ul{list-style:none}
 .news__img--3{background-image:linear-gradient(135deg,rgba(218,41,28,.55),rgba(8,8,10,.2)),url('/assets/pattern-3.svg')}
 .news__img--4{background-image:linear-gradient(135deg,rgba(218,41,28,.55),rgba(8,8,10,.2)),url('/assets/pattern-4.svg')}
 .news:hover .news__img{transform:scale(1.05)}
+/* Yuklangan rasm — naqsh va gradientsiz. Kanal rasmlari kvadrat, shuning
+   uchun kesmasdan (contain) to'liq ko'rsatiladi, bo'sh joy qoramtir fon */
+.news__img--photo{min-height:0;aspect-ratio:4/3;background-color:#0a0a0c;background-size:contain;background-repeat:no-repeat;background-position:center}
+.news--big .news__img--photo{aspect-ratio:16/9}
+
 .news__body{padding:22px;display:flex;flex-direction:column;gap:10px;flex:1}
 .news__body h3{font-size:1.14rem;line-height:1.3}
 .news__body p{color:var(--muted);font-size:.92rem}
@@ -684,6 +689,13 @@ ul{list-style:none}
   background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);
 }
 .news-form .field textarea:focus{outline:none;border-color:var(--red);background:rgba(218,41,28,.08)}
+.news-form__image{display:block;margin-bottom:16px}
+.news-form__image>span{display:block;font-size:.82rem;color:var(--muted);margin-bottom:7px;font-weight:600}
+.news-form__preview{width:100%;max-width:320px;aspect-ratio:1/1;border-radius:12px;border:1px solid var(--line);background-size:cover;background-position:center;margin-bottom:10px}
+.news-form__image-row{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center}
+.news-form__image-row input[type=file]{color:var(--muted);font-size:.88rem}
+.news-form__remove{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);cursor:pointer}
+.news-form__remove input{accent-color:var(--red)}
 .news-form__checks{display:flex;gap:22px;flex-wrap:wrap;margin:6px 0 18px}
 .news-form__checks label{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted);cursor:pointer}
 .news-form__checks input{accent-color:var(--red);width:16px;height:16px}

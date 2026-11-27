@@ -38,6 +38,7 @@ export default async function AdminNewsPage() {
           tag: p.tag,
           tagColor: p.tagColor,
           image: p.image,
+          imageUrl: p.imageUrl,
           meta: p.meta,
           featured: p.featured,
           published: p.published,
