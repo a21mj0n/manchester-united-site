@@ -122,7 +122,7 @@ export default function NewsManager({
     fd.set("featured", String(draft.featured));
     fd.set("published", String(draft.published));
     const file = fileRef.current?.files?.[0];
-    if (file) fd.set("image", file);
+    if (file) fd.set("imageFile", file);
     else if (removeImage) fd.set("removeImage", "true");
 
     try {

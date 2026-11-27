@@ -28,7 +28,9 @@ export async function PATCH(
     if (request.headers.get("content-type")?.includes("multipart/form-data")) {
       const fd = await request.formData();
       body = newsBodyFromForm(fd);
-      const f = fd.get("image");
+      // Fayl `imageFile` maydonida; `image` — fon naqshi raqami. Eski
+      // mijozlar uchun `image` ostidagi fayl ham qabul qilinadi.
+      const f = fd.get("imageFile") ?? fd.get("image");
       if (f instanceof File && f.size > 0) file = f;
       removeImage = fd.get("removeImage") === "true";
     } else {
