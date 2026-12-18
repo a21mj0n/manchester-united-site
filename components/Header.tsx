@@ -75,6 +75,9 @@ export default function Header() {
               {l.label}
             </a>
           ))}
+          <a href="/stadium" className="nav__link" onClick={() => setOpen(false)}>
+            Stadion
+          </a>
           <a href="/shop" className="nav__link" onClick={() => setOpen(false)}>
             Do'kon
           </a>

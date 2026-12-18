@@ -1656,3 +1656,22 @@ a.chip{display:inline-flex;align-items:center;gap:7px;text-decoration:none}
 @media (prefers-reduced-motion:reduce){
   .donate__heart,.donate__btn::after{animation:none}
 }
+
+/* Planshet va kichik noutbuk: menyudagi barcha havolalar bir qatorga sig'sin */
+@media (min-width:821px) and (max-width:1180px){
+  .header__inner{gap:12px}
+  .nav{gap:0}
+  .nav__link{padding:10px 7px;font-size:.8rem;white-space:nowrap}
+  .nav__link::after{left:7px;right:7px}
+  .nav__link--cta{padding-inline:13px;margin-left:4px}
+}
+@media (min-width:821px) and (max-width:940px){
+  .nav__link{padding-inline:5px;font-size:.74rem}
+  .header .logo__text{display:none}
+}
+@media (min-width:1181px){
+  .nav{gap:2px}
+  .nav__link{padding:10px 11px;font-size:.87rem;white-space:nowrap}
+  .nav__link::after{left:11px;right:11px}
+  .nav__link--cta{padding-inline:16px}
+}
