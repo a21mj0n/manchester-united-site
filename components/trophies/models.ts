@@ -11,6 +11,6 @@ import { premierLeague } from "./premier-league";
 export const BUILDERS: Record<TrophyId, (fonts: Fonts) => THREE.Group> = {
   "premer-liga": premierLeague,
   "chempionlar-ligasi": championsLeague,
-  "angliya-kubogi": ({ text }) => faCup(text),
+  "angliya-kubogi": faCup,
   "liga-kubogi": leagueCup,
 };

@@ -90,7 +90,7 @@ export function leagueCup({ text, display }: Fonts): THREE.Group {
     [[1.34, 1.6], [1.37, 1.64], [1.35, 1.72]], [[1.35, 1.72], [1.2, 1.75]],
   ]), new THREE.MeshPhysicalMaterial({ color: "#0b090a", roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.06 }));
   add(band(1.33, 0.62, 1.6), engraved(
-    ["EFL CUP", "MANCHESTER UNITED", years("liga-kubogi").join("    ")], 1.33, 0.98, text,
+    ["EFL CUP", "MANCHESTER UNITED", years("liga-kubogi")], 1.33, 0.98, text,
   ));
   add(turn([
     [[1.27, 1.74], [1.29, 1.8], [1.25, 1.87]], [[1.25, 1.87], [1.18, 1.92], [1.16, 2]], [[1.16, 2], [1.04, 2.05]],

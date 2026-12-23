@@ -251,6 +251,40 @@ export function satin(color: string, text?: { value: string; ink: string; font: 
   });
 }
 
+/** Oq hoshiyali lenta: ichida ketma-ket rangli bo'laklar, har birida o'z yozuvi */
+export function blockSatin(blocks: { value: string; color: string }[], font: string) {
+  const map = canvasTexture(192, 2048, (c) => {
+    c.fillStyle = "#f7f5f1";
+    c.fillRect(0, 0, 192, 2048);
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.font = `400 88px ${font}`;
+    const H = 760 / blocks.length;
+    // Pastki yarmi oldinga, tepadagisi orqaga tushadi
+    for (const [y, turn] of [[1024, 1], [1024, -1]]) {
+      c.save();
+      c.translate(96, y);
+      if (turn < 0) c.rotate(Math.PI);
+      blocks.forEach((b, i) => {
+        const top = 125 + i * H;
+        c.fillStyle = b.color;
+        c.fillRect(-68, top, 136, H - 14);
+        c.save();
+        c.translate(2, top + (H - 14) / 2);
+        c.rotate(Math.PI / 2);
+        c.fillStyle = "#ffffff";
+        c.fillText(b.value, 0, 0, H - 40);
+        c.restore();
+      });
+      c.restore();
+    }
+  });
+  map.anisotropy = 8;
+  return new THREE.MeshPhysicalMaterial({
+    map, roughness: 0.5, sheen: 0.25, sheenRoughness: 0.4, side: THREE.DoubleSide,
+  });
+}
+
 /** Kosa sirtiga o'yilgan yozuv: profilning bir bo'lagi ustidagi shaffof qatlam */
 export function inscription(
   profile: P2[],
@@ -279,8 +313,8 @@ export function inscription(
   );
 }
 
-/** O'yib yozilgan kumush halqa */
-export function engraved(lines: string[], radius: number, height: number, font: string) {
+/** O'yib yozilgan kumush halqa. Ro'yxat berilsa, uning bandlari aylana bo'ylab teng taqsimlanadi */
+export function engraved(lines: (string | string[])[], radius: number, height: number, font: string) {
   const w = 4096, h = Math.round((w * height) / (TAU * radius));
   const map = canvasTexture(w, h, (c) => {
     c.fillStyle = "#e4e6ea";
@@ -292,8 +326,10 @@ export function engraved(lines: string[], radius: number, height: number, font: 
     lines.forEach((text, i) => {
       c.font = `600 ${row * 0.62}px ${font}`;
       const y = row * (i + 0.8);
-      const n = Math.max(1, Math.floor(w / (c.measureText(text).width + row * 1.4)));
-      for (let k = 0; k < n; k++) c.fillText(text, (w * (k + 0.5)) / n, y);
+      const items = Array.isArray(text) ? text : [text];
+      const widest = Math.max(...items.map((t) => c.measureText(t).width));
+      const n = items.length * Math.max(1, Math.floor(w / (widest + row * 0.9) / items.length));
+      for (let k = 0; k < n; k++) c.fillText(items[k % items.length], (w * (k + 0.5)) / n, y, (w / n) * 0.9);
     });
   });
   map.anisotropy = 8;

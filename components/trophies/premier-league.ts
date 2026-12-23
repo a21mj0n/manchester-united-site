@@ -153,7 +153,7 @@ export function premierLeague({ text, display }: Fonts): THREE.Group {
   // Poydevor: malaxit, g'oliblar o'yilgan qiya kumush, yana malaxit halqa
   add(turn([[[0, 0], [1.2, 0]], [[1.2, 0], [1.36, 0.1], [1.33, 0.27]], [[1, 0.66], [0.96, 0.76]]]), stone);
   add(turn([[[1.31, 0.27], [1, 0.66]]]), engraved(
-    ["MANCHESTER UNITED", years("premer-liga").slice(0, 7).join("   "), years("premer-liga").slice(7).join("   ")], 1.16, 0.5, text,
+    ["MANCHESTER UNITED", years("premer-liga").slice(0, 7), years("premer-liga").slice(7)], 1.16, 0.5, text,
   ));
   add(turn([
     [[1.33, 0.26], [1.35, 0.29], [1.3, 0.3]], [[1.01, 0.64], [1.02, 0.67], [0.98, 0.68]],

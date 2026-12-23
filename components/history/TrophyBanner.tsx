@@ -7,7 +7,7 @@ export default function TrophyBanner() {
   return (
     <Link href="/trophies" className="trophy-banner reveal">
       <Image
-        src="/history/kuboklar-xonasi.webp"
+        src="/history/kuboklar-vitrina.webp"
         alt="3D vitrinada to'rtta kubok: Premer-liga, Chempionlar ligasi, Angliya kubogi va Liga kubogi"
         fill
         priority

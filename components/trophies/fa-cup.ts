@@ -1,83 +1,126 @@
 import * as THREE from "three";
 
-import { band, engraved, flute, handle, join, metal, mirror, smooth, TAU, turn, years, type Geo, type P2, type P3 } from "./forge";
+import {
+  blob, blockSatin, engraved, flute, handle, inscription, join, metal, mirror, ribbon, satin, silver, surface,
+  TAU, tube, turn, years, type Fonts, type Geo, type P2,
+} from "./forge";
 
-/** Angliya kubogi (FA Cup) */
-export function faCup(font: string): THREE.Group {
-  const g = new THREE.Group();
-  const ag = metal("#f3f2ef", 0.09);
-  const add = (geo: Geo, m: THREE.Material = ag) => g.add(new THREE.Mesh(geo, m));
+const BODY: P2[] = [
+  [1.2, 3.24], [1.12, 3.4], [0.98, 3.58], [0.88, 3.78], [0.85, 4.05], [0.86, 4.4], [0.91, 4.75], [0.97, 5], [1.01, 5.2], [1.04, 5.38],
+];
+const LID: P2[] = [[1.06, 5.5], [0.95, 5.62], [0.88, 5.74], [0.85, 5.88]];
 
-  // Qora poydevor va o'yma halqa
-  add(turn([[[0, 0], [1.5, 0]], [[1.5, 0], [1.54, 0.1], [1.46, 0.2]], [[1.46, 0.2], [1.4, 1.2]], [[1.4, 1.2], [1.36, 1.28], [1.2, 1.3]], [[1.2, 1.3], [0, 1.3]]]),
-    new THREE.MeshPhysicalMaterial({ color: "#0c0b0c", roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }));
-  const list = years("angliya-kubogi");
-  add(band(1.47, 0.34, 1.06), engraved(["MANCHESTER UNITED", list.join("   ")], 1.47, 0.72, font));
-  add(turn([[[1.44, 0.3], [1.52, 0.32], [1.47, 0.35]], [[1.47, 1.05], [1.5, 1.08], [1.41, 1.1]]]));
-
-  add(flute([[1.12, 1.3], [1.1, 1.42], [0.86, 1.62], [0.5, 1.8], [0.36, 2.02]], 24, (y) => (y > 1.42 ? 0.06 : 0)));
-  add(turn([[[0.36, 2.02], [0.56, 2.12], [0.36, 2.22]], [[0.36, 2.22], [0.32, 2.32]]]));
-
-  const bowl: P2[] = [[0.32, 2.32], [0.8, 2.46], [1.26, 2.78], [1.56, 3.25], [1.66, 3.75], [1.56, 4.2], [1.28, 4.55], [1.12, 4.8], [1.18, 5.05], [1.4, 5.25]];
-  add(flute(bowl, 32, (y) => 0.055 * THREE.MathUtils.clamp((3.05 - y) * 5, 0, 1)));
-  add(turn([
-    [[1.4, 5.25], [1.47, 5.31], [1.38, 5.37]],
-    // Qopqoq va uchidagi g'uncha
-    [[1.38, 5.37], [1.3, 5.5], [1.02, 5.72], [0.6, 5.86], [0.3, 6]],
-    [[0.3, 6], [0.4, 6.07], [0.26, 6.14]],
-  ]));
-  add(flute([[0.2, 6.14], [0.36, 6.36], [0.34, 6.62], [0.16, 6.88], [0.02, 7]], 10, () => 0.16));
-
-  // Uzum boshlari va tok novdasi: kosa sirtiga yopishgan bo'rtma naqsh
-  const prof = smooth(bowl, 14);
-  const rAt = (y: number) => {
-    const i = Math.max(1, prof.findIndex((p) => p.y >= y));
-    const a = prof[i - 1], b = prof[i];
-    return a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y);
-  };
-  const on = (a: number, y: number, lift = 0.02): P3 => {
-    const r = rAt(y) + lift;
-    return [Math.sin(a) * r, y, Math.cos(a) * r];
-  };
-  const relief: Geo[] = [];
-  const N = 8;
-  const vineY = (a: number) => 4 + 0.16 * Math.sin(a * N);
-  const vine: P3[] = [];
-  for (let i = 0; i < 160; i++) vine.push(on((i / 160) * TAU, vineY((i / 160) * TAU), 0.012));
-  relief.push(new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3(vine.map((p) => new THREE.Vector3(...p)), true), 400, 0.03, 6, true,
-  ));
-  const leaf = new THREE.Shape();
-  for (let i = 0; i <= 60; i++) {
-    const t = (i / 60) * TAU, r = 0.19 * (0.86 + 0.17 * Math.cos(5 * t) + 0.05 * Math.cos(15 * t)) * (1 - 0.1 * Math.cos(t));
-    leaf[i ? "lineTo" : "moveTo"](Math.sin(t) * r, Math.cos(t) * r);
+/** Tasma bo'ylab tok novdasi: to'lqin, barglar va uzum boshlari */
+function vine(s: ReturnType<typeof surface>, y: number, wave: number, n: number, k: number): Geo[] {
+  const parts: Geo[] = [];
+  const pts: P2[] = [];
+  for (let i = 0; i <= n * 8; i++) {
+    const a = (i / (n * 8)) * TAU;
+    pts.push([a, y + wave * Math.sin(a * n)]);
   }
-  for (let k = 0; k < N; k++) {
-    const a = ((k + 0.25) / N) * TAU, b = ((k + 0.75) / N) * TAU;
-    // Bosh: pastga qarab torayadigan sharchalar
-    [4, 5, 4, 3, 2, 1].forEach((n, row) => {
-      for (let i = 0; i < n; i++) {
-        const y = 3.86 - row * 0.095, [x, yy, z] = on(a + (i - (n - 1) / 2) * 0.066, y, 0.025);
-        relief.push(new THREE.SphereGeometry(0.056, 9, 7).translate(x, yy, z));
-      }
+  parts.push(s.line(pts, 0.013 * k, 0.012, n * 14));
+  for (let i = 0; i < n; i++) {
+    // Cho'qqi ostida uzum, chuqurlik ustida besh bo'lakli barg
+    const a = ((i + 0.25) / n) * TAU, b = ((i + 0.75) / n) * TAU, r = s.r(y);
+    [3, 2, 1].forEach((m, row) => {
+      for (let j = 0; j < m; j++)
+        parts.push(s.bead(a + ((j - (m - 1) / 2) * 0.05 * k) / r, y + wave * 0.35 - row * 0.043 * k, 0.029 * k, 0.029 * k, 0, 0.018, 0.9));
     });
-    for (const [ang, y, s] of [[a, 4.17, 0.9], [b, 3.72, 1.15], [b + 0.16, 4.05, 0.75]]) {
-      const l = new THREE.ExtrudeGeometry(leaf, { depth: 0.02, bevelSize: 0.02, bevelThickness: 0.025, bevelSegments: 2, curveSegments: 4 });
-      const [x, yy, z] = on(ang, y, 0);
-      const slope = (rAt(y + 0.05) - rAt(y - 0.05)) / 0.1;
-      relief.push(l.scale(s, s, 1).rotateZ(ang * 3).rotateX(Math.atan(slope)).rotateY(ang).translate(x, yy, z));
+    for (let j = -2; j <= 2; j++) {
+      const t = j * 0.62;
+      parts.push(s.bead(b + (Math.sin(t) * 0.05 * k) / r, y - wave * 0.2 + Math.cos(t) * 0.05 * k, 0.022 * k, 0.055 * k, -t, 0.014));
     }
   }
-  add(join(relief));
-
-  // Jimjimador dastalar
-  const arm = handle(
-    [[1.3, 2.86], [1.72, 2.74], [2.2, 3], [2.46, 3.6], [2.44, 4.3], [2.12, 4.82], [1.68, 4.92], [1.42, 4.68], [1.58, 4.46], [1.76, 4.6]],
-    (t) => 0.17 * (1 - 0.45 * t), (t) => 0.1 * (1 - 0.35 * t), 120,
-  );
-  const curl = handle([[2.44, 3.5], [2.7, 3.3], [2.72, 3.02], [2.5, 2.96], [2.46, 3.12]], (t) => 0.1 * (1 - 0.4 * t), (t) => 0.06 * (1 - 0.3 * t), 40);
-  const stem = handle([[2.3, 4.6], [1.8, 5], [1.36, 5.16]], () => 0.09, () => 0.06, 24);
-  add(join([arm, curl, stem, mirror(arm), mirror(curl), mirror(stem)]));
-  return g;
+  return parts;
 }
 
+/** Angliya kubogi (FA Cup): qopqoqli, ikki dastali, qora halqali baland poydevorda */
+export function faCup({ text, display }: Fonts): THREE.Group {
+  const g = new THREE.Group();
+  const ag = silver();
+  const add = (geo: Geo, m: THREE.Material = ag) => g.add(new THREE.Mesh(geo, m));
+
+  // Qora poydevor va o'rtadagi qora halqa
+  add(turn([
+    [[0, 0], [1.48, 0]], [[1.48, 0], [1.57, 0.08], [1.57, 0.4], [1.5, 0.56]], [[1.5, 0.56], [1.4, 0.58]],
+    [[1.08, 1.45], [1.16, 1.48], [1.18, 1.62], [1.16, 1.77], [1.08, 1.8]],
+  ]), new THREE.MeshPhysicalMaterial({ color: "#0a090a", roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.06 }));
+  add(turn([
+    [[1.47, 0.57], [1.49, 0.62], [1.45, 0.68]], [[1.45, 0.68], [1.46, 0.76], [1.4, 0.84]],
+    [[1.4, 0.84], [1.35, 0.86], [1.33, 0.92]], [[1.33, 0.92], [1.2, 0.97], [1.13, 1.04]],
+    [[1.08, 1.4], [1.12, 1.43], [1.07, 1.46]],
+    // Halqa ustidagi zinapoyalar va bo'yin
+    [[1.08, 1.8], [1.07, 1.86], [1.02, 1.89]], [[1.02, 1.89], [1, 1.95], [0.92, 1.98]],
+    [[0.92, 1.98], [0.9, 2.05], [0.85, 2.08]], [[0.82, 2.14], [0.7, 2.2], [0.55, 2.25]],
+    [[0.55, 2.25], [0.5, 2.3], [0.52, 2.36]], [[0.52, 2.36], [0.56, 2.38], [0.55, 2.42]],
+  ], 128));
+  add(turn([[[1.12, 1.03], [1.08, 1.41]]]), engraved(
+    ["MANCHESTER UNITED", years("angliya-kubogi")], 1.09, 0.38, text,
+  ));
+  // Arqonsimon halqa
+  add(flute([[0.85, 2.07], [0.89, 2.1], [0.84, 2.15]], 72, () => 0.03));
+
+  // Bo'laklarga ajralgan kosa, ustida silliq tana
+  add(flute(
+    [[0.55, 2.42], [0.82, 2.47], [1.05, 2.58], [1.19, 2.76], [1.24, 2.96], [1.23, 3.12], [1.2, 3.24]],
+    18, (y) => 0.085 * THREE.MathUtils.smoothstep(3.2 - y, 0, 0.3),
+  ));
+  add(turn([
+    BODY,
+    [[1.04, 5.38], [1.09, 5.41], [1.1, 5.46], [1.06, 5.5]],
+    LID,
+    [[0.85, 5.88], [0.83, 5.93], [0.76, 5.94]], [[0.76, 5.94], [0.5, 5.95], [0.36, 5.98], [0.29, 6.05]],
+    [[0.29, 6.05], [0.31, 6.12], [0.42, 6.18]],
+    [[0.42, 6.37], [0.3, 6.44], [0.19, 6.52]], [[0.19, 6.52], [0.2, 6.55], [0.13, 6.58]],
+    [[0.13, 6.58], [0.09, 6.65], [0.08, 6.78]],
+    // Uchidagi ko'zacha
+    [[0.08, 6.78], [0.18, 6.81], [0.23, 6.88], [0.235, 6.95], [0.19, 7.06], [0.13, 7.17], [0.115, 7.26]],
+    [[0.115, 7.26], [0.15, 7.29], [0.15, 7.35], [0.11, 7.38]], [[0.11, 7.38], [0.07, 7.4], [0.075, 7.46], [0.04, 7.52], [0, 7.53]],
+  ], 128));
+  add(flute([[0.42, 6.18], [0.49, 6.23], [0.49, 6.32], [0.42, 6.37]], 44, () => 0.05));
+
+  // Uzum va tok barglari: og'iz tasmasi, kosa yelkasi va qopqoq cheti
+  const body = surface(BODY), lid = surface(LID);
+  const chased = metal("#dedbd8", 0.2);
+  add(join([
+    ...vine(body, 5.13, 0.055, 14, 1.25),
+    ...vine(body, 3.35, 0.04, 14, 1.1),
+    ...vine(lid, 5.8, 0.025, 14, 0.85),
+    body.line(Array.from({ length: 65 }, (_, i): P2 => [(i / 64) * TAU, 5.29]), 0.017, 0.006, 160),
+    body.line(Array.from({ length: 65 }, (_, i): P2 => [(i / 64) * TAU, 4.95]), 0.017, 0.006, 160),
+    body.line(Array.from({ length: 65 }, (_, i): P2 => [(i / 64) * TAU, 3.5]), 0.014, 0.006, 160),
+  ]), chased);
+
+  g.add(inscription([[0.85, 4.05], [0.86, 4.4], [0.91, 4.75]], 1.75, [1536, 720], (write) => {
+    write("THE FOOTBALL", 210, `600 104px ${text}`);
+    write("ASSOCIATION", 345, `600 104px ${text}`);
+    write("CHALLENGE CUP", 480, `600 104px ${text}`);
+  }));
+
+  // Ikki bukilgan dasta: tepada katta, pastda kichik yoy
+  const arm = join([
+    handle(
+      [[1.02, 5.36], [1.3, 5.5], [1.6, 5.55], [1.84, 5.42], [1.96, 5.12], [1.92, 4.76], [1.72, 4.46], [1.42, 4.26], [1.18, 4.12], [1.04, 3.92], [1, 3.72], [1.06, 3.56], [1.17, 3.55], [1.18, 3.64]],
+      (t) => 0.13 - 0.06 * t, (t) => 0.075 - 0.03 * t, 150, 0.8,
+    ),
+    // Ustidagi tikan, ichki jimjima va ulanish joylari
+    tube([[1.72, 5.5, 0], [1.6, 5.6, 0], [1.5, 5.69, 0]], 0.04, 10),
+    blob(1.5, 5.7, 0, 0.03, 0.045, 0.03),
+    handle([[1.1, 5.44], [1.3, 5.36], [1.36, 5.2], [1.27, 5.09], [1.18, 5.15], [1.22, 5.23]], () => 0.075, () => 0.035, 50),
+    blob(1.05, 5.3, 0, 0.08, 0.13, 0.13),
+    blob(1.02, 3.62, 0, 0.09, 0.09, 0.09),
+  ]);
+  add(join([arm, mirror(arm)]), chased);
+
+  // Suratdagidek oq hoshiyali qizil-ko'k lentalar
+  const red = "#d0152c", navy = "#1d2f6f";
+  const cloth = blockSatin([{ value: "FA CUP", color: red }, { value: "MAN UNITED", color: navy }, { value: "FA CUP", color: red }], display);
+  const tail = ribbon({ x: 1.6, top: 5.62, len: 4.75, width: 0.52, gap: 0.2, phase: 0.8, lean: 0.03 });
+  add(join([tail, mirror(tail)]), cloth);
+  const knot = join([
+    new THREE.TorusGeometry(0.14, 0.06, 12, 28).scale(1.1, 1.1, 1.9).rotateY(Math.PI / 2).translate(1.58, 5.51, 0),
+    blob(1.59, 5.4, 0.2, 0.17, 0.09, 0.06), blob(1.59, 5.4, -0.2, 0.17, 0.09, 0.06),
+  ]);
+  add(join([knot, mirror(knot)]), satin(navy));
+  return g;
+}
