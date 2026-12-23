@@ -1,7 +1,8 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Trophy } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { TROPHIES } from "@/lib/trophies";
 import type { Legend, TimelineItem } from "@/lib/types";
 
 /** Shu yillar bannerda ko'rsatiladi, qolgani /history sahifasida */
@@ -48,6 +49,21 @@ export default function HeritageBanner({
             <p>Ferguson, Charlton, Best, Kantona — Old Traffordni o&apos;ziga bo&apos;ysundirganlar.</p>
             <span className="panel__more">
               Afsonalar bilan tanishish <ArrowRight size={15} aria-hidden="true" />
+            </span>
+          </Link>
+
+          <Link href="/trophies" className="heritage__cups">
+            <Trophy size={26} aria-hidden="true" />
+            <strong>Kuboklar xonasi 3D</strong>
+            <span className="heritage__counts">
+              {TROPHIES.map((t) => (
+                <span key={t.id}>
+                  <b>{t.wins.length}</b> {t.label}
+                </span>
+              ))}
+            </span>
+            <span className="panel__more">
+              Vitrinani ochish <ArrowRight size={15} aria-hidden="true" />
             </span>
           </Link>
         </div>

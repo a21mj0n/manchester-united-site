@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 type BeforeInstallPromptEvent = Event & {
@@ -10,7 +11,11 @@ type BeforeInstallPromptEvent = Event & {
 
 const DISMISS_KEY = "rduz-install-dismissed";
 
+/** To'liq ekranli 3D sahifalar: banner u yerda pastki tugmalarni yopib qo'yadi */
+const FULLSCREEN = ["/stadium", "/trophies"];
+
 export default function InstallPrompt() {
+  const pathname = usePathname();
   const [installEvent, setInstallEvent] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [showIosHint, setShowIosHint] = useState(false);
@@ -54,7 +59,7 @@ export default function InstallPrompt() {
     setInstallEvent(null);
   };
 
-  if (!installEvent && !showIosHint) return null;
+  if ((!installEvent && !showIosHint) || FULLSCREEN.includes(pathname)) return null;
 
   return (
     <div className="install-banner" role="dialog" aria-label="Ilovani o'rnatish">

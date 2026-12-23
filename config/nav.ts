@@ -9,6 +9,7 @@ import {
   Newspaper,
   ShoppingBag,
   Table2,
+  Trophy,
   Tv,
   UserPlus,
   Users,
@@ -33,6 +34,7 @@ export const MAIN_NAV: NavItem[] = [
 /** «Yana» ro'yxati — kompyuterda ochiladigan menyu, telefonda pastki oyna */
 export const MORE_NAV: NavItem[] = [
   { href: "/history", label: "Klub tarixi", Icon: History },
+  { href: "/trophies", label: "Kuboklar 3D", Icon: Trophy },
   { href: "/legends", label: "Afsonalar", Icon: Crown },
   { href: "/compare", label: "O'yinchilarni taqqoslash", Icon: ArrowLeftRight },
   { href: "/tomosha", label: "Qayerda ko'rish", Icon: Tv },
