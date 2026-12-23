@@ -1,19 +1,12 @@
 import { Heart } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { TAPS_URL } from "@/config/donate";
+import { FANCLUB, MAIN_NAV, MORE_NAV } from "@/config/nav";
 import { SOCIAL_LINKS } from "@/config/social";
 import SocialIcon from "./icons/SocialIcon";
 
-const LINKS = [
-  { href: "#news", label: "Yangiliklar" },
-  { href: "#matches", label: "O'yinlar" },
-  { href: "#squad", label: "Tarkib" },
-  { href: "#history", label: "Tarix" },
-  { href: "#fanclub", label: "Fan-klub" },
-  { href: "/stadium", label: "Stadion 3D" },
-  { href: "/shop", label: "Do'kon" },
-  { href: "/support", label: "Qo'llab-quvvatlash" },
-];
+const LINKS = [...MAIN_NAV, ...MORE_NAV, FANCLUB];
 
 export default function Footer() {
   return (
@@ -34,11 +27,11 @@ export default function Footer() {
           </div>
         </div>
 
-        <nav className="footer__nav">
+        <nav className="footer__nav" aria-label="Sayt bo'limlari">
           {LINKS.map((l) => (
-            <a key={l.href} href={l.href}>
+            <Link key={l.href} href={l.href}>
               {l.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -74,8 +67,12 @@ export default function Footer() {
           yaratilgan.
         </p>
         <p className="footer__disc">
-          Rasmiy bo&apos;lmagan sayt. Manchester United FC bilan bog&apos;liq emas.
-          Saytdagi statistika va o&apos;yin jadvali tashqi ochiq manbalardan olinadi.
+          Bu <b>rasmiy bo&apos;lmagan</b> muxlislar sayti. Manchester United FC bilan
+          bog&apos;liq emas va klub nomidan ish ko&apos;rmaydi. Rasmiy sayt:{" "}
+          <a href="https://www.manutd.com" target="_blank" rel="noopener noreferrer">
+            manutd.com
+          </a>
+          . Statistika va o&apos;yin jadvali tashqi ochiq manbalardan olinadi.
         </p>
       </div>
     </footer>

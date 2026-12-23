@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 /**
- * Sahifadagi barcha `.reveal` bloklarini kuzatadi va ko'rinish
+ * Sahifadagi barcha `.reveal` va `.count` bloklarini kuzatadi va ko'rinish
  * maydoniga kirganda `.is-visible` klassini qo'shadi.
  * MutationObserver — filtrdan keyin qo'shilgan yangi bloklar uchun.
  */
@@ -22,7 +22,7 @@ export default function RevealProvider() {
 
     const observeAll = () =>
       document
-        .querySelectorAll(".reveal:not(.is-visible)")
+        .querySelectorAll(".reveal:not(.is-visible), .count:not(.is-visible)")
         .forEach((el) => io.observe(el));
 
     observeAll();

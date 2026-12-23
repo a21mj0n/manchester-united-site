@@ -15,6 +15,8 @@ export interface Player {
   photo?: string;
   /** Akademiya yoki zaxira o'yinchisi (hisoblanadi, API bermaydi) */
   isAcademy?: boolean;
+  /** Statistika sahifasi ochiladimi: manba ulangan yoki arxivda bor */
+  hasStats?: boolean;
 }
 
 export interface Fixture {
@@ -62,10 +64,25 @@ export interface Standing {
   badge?: string | null;
 }
 
+/** Erkin litsenziyali surat. Muallif va litsenziya saytda ko'rsatilishi shart. */
+export interface CreditedPhoto {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: string;
+  author: string;
+  license: string;
+  licenseUrl?: string;
+  /** Asl nusxa sahifasi (Wikimedia Commons) */
+  source: string;
+}
+
 export interface TimelineItem {
   year: string;
   title: string;
   text: string;
+  photos?: CreditedPhoto[];
 }
 
 export interface Legend {

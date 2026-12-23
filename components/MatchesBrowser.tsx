@@ -149,10 +149,10 @@ export default function MatchesBrowser({ matches, season, seasons, source }: Pro
         )}
       </div>
 
-      {source !== "api" && filtered.length > 0 && (
+      {source !== "api" && filtered.some((m) => m.phase === "finished" && !m.hasDetails) && (
         <p className="note">
-          Tafsilotli statistika manbasi hozircha ulanmagan — ro'yxat kunlik
-          sinxronizatsiyadan ko'rsatilmoqda.
+          Ro'yxat kunlik sinxronizatsiyadan olingan. Tafsilotlar faqat o'q belgisi
+          bor o'yinlarda ochiladi.
         </p>
       )}
 

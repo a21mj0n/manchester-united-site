@@ -56,11 +56,62 @@ export const STANDINGS: Standing[] = [
 export const TIMELINE: TimelineItem[] = [
   { year: "1878", title: "Newton Heath LYR tashkil topdi", text: "Temir yo'l ishchilari jamoasi sifatida boshlangan klub keyinchalik butun dunyoni zabt etadi." },
   { year: "1902", title: "Manchester United nomi",         text: "Klub bankrotlikdan qutqarildi va yangi nom hamda qizil-oq ranglarni oldi." },
-  { year: "1958", title: "Myunxen fojiasi",                text: "Samolyot halokatida «Basbi bolalari»ning ko'p qismi halok bo'ldi. Klub tarixidagi eng og'ir kun." },
-  { year: "1968", title: "Birinchi Yevropa kubogi",        text: "Bobbi Charlton va Jorj Best bilan United Yevropa kubogini qo'lga kiritgan birinchi ingliz klubi bo'ldi." },
+  {
+    year: "1958", title: "Myunxen fojiasi",                text: "Samolyot halokatida «Basbi bolalari»ning ko'p qismi halok bo'ldi. Klub tarixidagi eng og'ir kun.",
+    photos: [
+      {
+        src: "/history/1957.webp", width: 1280, height: 975,
+        alt: "Manchester United jamoasi 1957-yilda, o'ngda murabbiy Mett Basbi",
+        caption: "«Basbi bolalari», 1957-yil. O'ngda murabbiy Mett Basbi",
+        author: "Eskil Malmberg", license: "jamoat mulki",
+        source: "https://commons.wikimedia.org/wiki/File:Manchester_United_FC_1957.jpg",
+      },
+    ],
+  },
+  {
+    year: "1968", title: "Birinchi Yevropa kubogi",        text: "Bobbi Charlton va Jorj Best bilan United Yevropa kubogini qo'lga kiritgan birinchi ingliz klubi bo'ldi.",
+    photos: [
+      {
+        src: "/history/1968.webp", width: 1280, height: 1165,
+        alt: "Old Trafford oldidagi Best, Lou va Charlton haykali",
+        caption: "Best, Lou va Charlton — Old Trafford oldidagi «Yunayted uchligi» haykali",
+        author: "Steve Collis", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+        source: "https://commons.wikimedia.org/wiki/File:Manchester_United_(8051530616).jpg",
+      },
+    ],
+  },
   { year: "1986", title: "Ser Aleks Ferguson keldi",       text: "26 yil davom etgan va 38 ta trofey keltirgan buyuk davr boshlandi." },
-  { year: "1999", title: "Trebl — uch tojli mavsum",       text: "Premer-liga, FA Kubogi va Chempionlar ligasi. Nou Kampdagi 2 daqiqa abadiy esda qoladi." },
-  { year: "2008", title: "Moskvada Chempionlar ligasi",    text: "Luzhniki stadionida Chelsea ustidan penaltilarda g'alaba — Ronaldu davri cho'qqisi." },
+  {
+    year: "1999", title: "Trebl — uch tojli mavsum",       text: "Premer-liga, FA Kubogi va Chempionlar ligasi. Nou Kampdagi 2 daqiqa abadiy esda qoladi.",
+    photos: [
+      {
+        src: "/history/1999.webp", width: 1280, height: 832,
+        alt: "Manchester United futbolchilari Chempionlar ligasi g'olibi taxtasi bilan, Kamp Nou",
+        caption: "Kamp Nou, 1999-yil 26-may: final tugadi",
+        author: "Seán Murray, tahrir: Danyele", license: "CC BY-SA 2.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0",
+        source: "https://commons.wikimedia.org/wiki/File:1999_UEFA_Champions_League_celebration_(edited).jpg",
+      },
+      {
+        src: "/history/1999-parad.webp", width: 1280, height: 912,
+        alt: "Futbolchilar ochiq avtobusda uchta kubok bilan",
+        caption: "Uch kubok Manchester ko'chalarida, 1999-yil may",
+        author: "Seán Murray", license: "CC BY-SA 2.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0",
+        source: "https://commons.wikimedia.org/wiki/File:Manchester_United_Treble_celebration.jpg",
+      },
+    ],
+  },
+  {
+    year: "2008", title: "Moskvada Chempionlar ligasi",    text: "Luzhniki stadionida Chelsea ustidan penaltilarda g'alaba — Ronaldu davri cho'qqisi.",
+    photos: [
+      {
+        src: "/history/2008.webp", width: 1200, height: 684,
+        alt: "Manchester United futbolchilari Chempionlar ligasi kubogini ko'tarmoqda",
+        caption: "Moskva, 2008-yil 21-may: kubok qo'lda",
+        author: "A. Fyodorov", license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+        source: "https://commons.wikimedia.org/wiki/File:Sl_5_-_5.jpg",
+      },
+    ],
+  },
   { year: "2013", title: "20-chempionlik",                 text: "Ser Aleks Fergusonning so'nggi mavsumi. Angliyadagi eng ko'p chempionlik rekordi." },
   { year: "Bugun", title: "Yangi avlod",                   text: "Akademiya iste'dodlari va yosh yulduzlar bilan klub yangi cho'qqilarga tayyorlanmoqda." },
 ];

@@ -1,7 +1,7 @@
 /**
  * Ikki futbolchini taqqoslash uchun sof hisob-kitoblar.
  *
- * API chaqirmaydi — fetchLatestPlayerProfile natijasi ustida ishlaydi,
+ * API chaqirmaydi — getPlayerProfile (lib/archive.ts) natijasi ustida ishlaydi,
  * shuning uchun /compare sahifasi qo'shimcha limit sarflamaydi.
  */
 

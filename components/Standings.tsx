@@ -6,11 +6,9 @@ interface Props {
   season: string;
   /** Joriy mavsum hali boshlanmagani uchun oldingi mavsum ko'rsatilyaptimi */
   isPreviousSeason: boolean;
-  /** true — section qobiq'siz (alohida sahifada SubpageShell beradi) */
-  bare?: boolean;
 }
 
-export default function Standings({ rows, season, isPreviousSeason, bare }: Props) {
+export default function Standings({ rows, season, isPreviousSeason }: Props) {
   const seasonLabel = season === "namunaviy" ? "namunaviy ko'rinish" : season.replace("-", "/");
   // Manba bepul tarifda to'liq 20 talik jadvalni bermaydi
   const isPartial = season !== "namunaviy" && rows.length < 18;
@@ -25,7 +23,7 @@ export default function Standings({ rows, season, isPreviousSeason, bare }: Prop
 
   const table = (
     <>
-      <div className={`table-wrap${bare ? "" : " reveal"}`}>
+      <div className="table-wrap">
         <table className="table">
           <thead>
             <tr>
@@ -55,33 +53,16 @@ export default function Standings({ rows, season, isPreviousSeason, bare }: Prop
           </tbody>
         </table>
       </div>
-      <p className={`note${bare ? "" : " reveal"}`}>
+      <p className="note">
         O — o'yin, G' — g'alaba, D — durang, M — mag'lubiyat, F — farq, O' — ochko
       </p>
     </>
   );
 
-  if (bare) {
-    return (
-      <div>
-        <p className="section__sub subpage__lead">{subtitle}</p>
-        {table}
-      </div>
-    );
-  }
-
   return (
-    <section className="section section--alt" id="table">
-      <div className="container">
-        <div className="section__head reveal">
-          <h2 className="section__title">Turnir jadvali</h2>
-          <p className="section__sub">{subtitle}</p>
-        </div>
-        {table}
-        <p className="section-more reveal">
-          <a href="/standings">To'liq jadval sahifasi →</a>
-        </p>
-      </div>
-    </section>
+    <div>
+      <p className="section__sub subpage__lead">{subtitle}</p>
+      {table}
+    </div>
   );
 }

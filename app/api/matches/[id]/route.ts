@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { fetchMatchDetails } from "@/lib/football/fixtures";
+import { getMatchDetails } from "@/lib/archive";
 
 /** GET /api/matches/:id — o'yin tafsilotlari (events, lineups, statistics). */
 export async function GET(
@@ -13,7 +13,7 @@ export async function GET(
     return NextResponse.json({ error: "id noto'g'ri" }, { status: 400 });
   }
 
-  const details = await fetchMatchDetails(fixtureId);
+  const details = await getMatchDetails(fixtureId);
   if (!details) {
     return NextResponse.json(
       { error: "O'yin topilmadi yoki manba javob bermadi" },

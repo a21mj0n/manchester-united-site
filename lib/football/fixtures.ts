@@ -280,7 +280,9 @@ function scoreString(s: { home: number | null; away: number | null }): string | 
  * Bitta o'yinning to'liq tafsilotlari: umumiy ma'lumot, hisob,
  * voqealar, tarkiblar va statistika. O'yin topilmasa null.
  */
-export async function fetchMatchDetails(fixtureId: number): Promise<MatchDetails | null> {
+export async function fetchMatchDetails(
+  fixtureId: number,
+): Promise<{ details: MatchDetails; complete: boolean } | null> {
   const fixtures = await apiGet<ApiFixture>("fixtures", { id: fixtureId }, CACHE.liveMatch);
   const fixture = fixtures?.[0];
   if (!fixture) return null;
@@ -295,7 +297,7 @@ export async function fetchMatchDetails(fixtureId: number): Promise<MatchDetails
     apiGet<ApiTeamStatistics>("fixtures/statistics", { fixture: fixtureId }, revalidate),
   ]);
 
-  return {
+  const details: MatchDetails = {
     match: mapFixture(fixture),
     referee: fixture.fixture.referee,
     venueCity: fixture.fixture.venue.city,
@@ -309,4 +311,8 @@ export async function fetchMatchDetails(fixtureId: number): Promise<MatchDetails
     lineups: (lineups ?? []).map(mapLineup),
     stats: mapStats(stats ?? []),
   };
+
+  // Bo'sh javob ([]) — manbada shu ma'lumot yo'q; null — so'rov yiqilgan
+  const complete = events !== null && lineups !== null && stats !== null;
+  return { details, complete };
 }

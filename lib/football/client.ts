@@ -11,6 +11,8 @@
  * maxfiy tafsilotlar frontendga chiqmaydi.
  */
 
+import { unstable_cache } from "next/cache";
+
 const BASE = process.env.API_FOOTBALL_BASE_URL || "https://v3.football.api-sports.io";
 const TIMEOUT_MS = 8000;
 
@@ -54,10 +56,23 @@ interface ApiEnvelope<T> {
   response?: T[];
 }
 
+/** Bir vaqtda kelgan bir xil so'rovlar API ga bitta bo'lib boradi */
+const inFlight = new Map<string, Promise<Answer<unknown>>>();
+
+interface Answer<T> {
+  /** Javob API dan olingan vaqt */
+  at: number;
+  data: T[];
+}
+
 /**
  * GET so'rov. Muvaffaqiyatda response massivi, xatolikda null.
  * revalidate — Next.js data kesh muddati (soniya); bir xil so'rov shu
  * muddat ichida API ga qayta bormaydi, limit tejaladi.
+ *
+ * Faqat muvaffaqiyatli javob keshlanadi. fetch'ning o'z keshi bu yerda
+ * yaramaydi: API "juda ko'p so'rov" xatosini ham HTTP 200 bilan beradi va
+ * u bir soat keshda qolib, o'yin sahifasi chala ko'rinardi.
  */
 export async function apiGet<T>(
   endpoint: string,
@@ -72,17 +87,58 @@ export async function apiGet<T>(
   ).toString();
   const url = `${BASE}/${endpoint}${query ? `?${query}` : ""}`;
 
-  const now = Date.now();
-  if (now < quotaBlockedUntil) return null;
-
   const cacheKey = `${endpoint}?${query}`;
-  const blockedUntil = cooldowns.get(cacheKey);
-  if (blockedUntil !== undefined && now < blockedUntil) return null;
+  const load = () => requestOnce<T>(endpoint, url, cacheKey, key);
+  // Xatoda load() exception tashlaydi — unstable_cache uni saqlamaydi
+  const cached = unstable_cache(load, ["api-football", BASE, cacheKey], { revalidate });
+
+  try {
+    const answer = await cached();
+    // Yangilash yiqilsa unstable_cache eski javobni cheksiz qaytaraveradi:
+    // obuna tugaganda sayt eski ro'yxatda qotib qolardi. Juda eskirgan
+    // javob o'rniga yangisini kutamiz, u ham bo'lmasa — null (zaxira manba).
+    const expired = Date.now() - answer.at > 2 * revalidate * 1000;
+    return expired ? (await load()).data : answer.data;
+  } catch (error) {
+    if (!(error instanceof Paused)) console.error(`[football] ${endpoint}:`, error);
+    return null;
+  }
+}
+
+function requestOnce<T>(
+  endpoint: string,
+  url: string,
+  cacheKey: string,
+  key: string,
+): Promise<Answer<T>> {
+  const running = inFlight.get(cacheKey);
+  if (running) return running as Promise<Answer<T>>;
+
+  const started = request<T>(endpoint, url, cacheKey, key)
+    .then((data) => ({ at: Date.now(), data }))
+    .finally(() => inFlight.delete(cacheKey));
+  inFlight.set(cacheKey, started);
+  return started;
+}
+
+/** So'rov hozircha to'xtatilgan — xato allaqachon yozilgan, takrorlanmaydi */
+class Paused extends Error {}
+
+async function request<T>(
+  endpoint: string,
+  url: string,
+  cacheKey: string,
+  key: string,
+): Promise<T[]> {
+  const now = Date.now();
+  if (now < quotaBlockedUntil || now < (cooldowns.get(cacheKey) ?? 0)) {
+    throw new Paused(`${endpoint}: so'rov vaqtincha to'xtatilgan`);
+  }
 
   try {
     const response = await fetch(url, {
       headers: { "x-apisports-key": key },
-      next: { revalidate },
+      cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
@@ -93,11 +149,7 @@ export async function apiGet<T>(
       console.error("[football] kunlik limit tugadi — so'rovlar to'xtatildi");
     }
 
-    if (!response.ok) {
-      console.error(`[football] ${endpoint}: HTTP ${response.status}`);
-      cooldowns.set(cacheKey, Date.now() + ERROR_COOLDOWN_MS);
-      return null;
-    }
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
     const data = (await response.json()) as ApiEnvelope<T>;
 
@@ -108,22 +160,18 @@ export async function apiGet<T>(
         (typeof errors === "object" && Object.keys(errors).length > 0));
     if (hasErrors) {
       const plan = isPlanError(errors);
-      console.error(
-        `[football] ${endpoint}${plan ? " (tarif yopiq)" : ""}:`,
-        JSON.stringify(errors).slice(0, 300),
+      if (plan) cooldowns.set(cacheKey, Date.now() + PLAN_COOLDOWN_MS);
+      throw new Error(
+        `${plan ? "(tarif yopiq) " : ""}${JSON.stringify(errors).slice(0, 300)}`,
       );
-      cooldowns.set(
-        cacheKey,
-        Date.now() + (plan ? PLAN_COOLDOWN_MS : ERROR_COOLDOWN_MS),
-      );
-      return null;
     }
 
     cooldowns.delete(cacheKey);
     return data.response ?? [];
   } catch (error) {
-    console.error(`[football] ${endpoint}:`, error);
-    cooldowns.set(cacheKey, Date.now() + ERROR_COOLDOWN_MS);
-    return null;
+    if (Date.now() >= (cooldowns.get(cacheKey) ?? 0)) {
+      cooldowns.set(cacheKey, Date.now() + ERROR_COOLDOWN_MS);
+    }
+    throw error;
   }
 }

@@ -1,4 +1,4 @@
-import { apiFixtureId } from "./match-id";
+import { detailsIdResolver } from "./archive";
 import { prisma } from "./prisma";
 import type { Fixture, Player, Result, Standing } from "./types";
 import type { StandingsResult } from "./sportsdb";
@@ -53,11 +53,12 @@ export async function readFixtures(): Promise<Fixture[] | null> {
   });
   if (rows.length === 0) return null;
 
+  const detailsId = await detailsIdResolver();
   return rows.map((r) => {
     const { date, time } = formatDate(r.kickoff);
     return {
       id: r.id,
-      fixtureId: apiFixtureId(r.extId) ?? undefined,
+      fixtureId: detailsId(r) ?? undefined,
       date,
       time,
       home: r.homeTeam,
@@ -78,9 +79,10 @@ export async function readResults(): Promise<Result[] | null> {
   });
   if (rows.length === 0) return null;
 
+  const detailsId = await detailsIdResolver();
   return rows.map((r) => ({
     id: r.id,
-    fixtureId: apiFixtureId(r.extId) ?? undefined,
+    fixtureId: detailsId(r) ?? undefined,
     date: formatDate(r.kickoff).date,
     home: r.homeTeam,
     away: r.awayTeam,

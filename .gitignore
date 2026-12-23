@@ -20,5 +20,8 @@ prisma/*.db-journal
 # Sinxronizatsiya yuklab oladigan gerblar
 /public/badges
 
+# Sinxronizatsiya yuklab oladigan o'yinchi rasmlari
+/public/players
+
 # Do'kon mahsulotlari rasmlari (lokal)
 /public/uploads

@@ -46,7 +46,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="uz" className={`${inter.variable} ${anton.variable}`}>
+    <html lang="uz" data-scroll-behavior="smooth" className={`${inter.variable} ${anton.variable}`}>
       <body>
         {children}
         <InstallPrompt />

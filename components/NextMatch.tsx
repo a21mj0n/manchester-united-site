@@ -4,12 +4,14 @@ import { MapPin, Tv } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { MU } from "@/lib/data";
 import { getNextKickoff } from "@/lib/schedule";
 
 const MONTHS = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
+const TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1000;
 const pad = (n: number) => String(n).padStart(2, "0");
 
-interface Props {
+export interface NextMatchProps {
   /** ISO sana — server komponentidan keladi */
   kickoff: string;
   /** Bazadan kelgan haqiqiy o'yin (bo'lmasa taxminiy sana ishlatiladi) */
@@ -29,19 +31,29 @@ function initials(team: string): string {
   return team.slice(0, 3).toUpperCase();
 }
 
-const MU = "Manchester United";
+function Team({ name, badge }: { name: string; badge?: string | null }) {
+  return (
+    <div className="team">
+      {badge ? (
+        <img className="team__badge" src={badge} alt="" width={74} height={74} />
+      ) : (
+        <div className={`team__logo${name === MU ? " team__logo--mu" : ""}`}>{initials(name)}</div>
+      )}
+      <span>{name}</span>
+    </div>
+  );
+}
 
-export default function NextMatch({ kickoff, match }: Props) {
-  // Serverdan kelgan sana boshlang'ich qiymat (SSR/SEO uchun),
-  // klientda esa qayta hisoblanadi — sahifa statik keshlansa ham
-  // sanoq har doim to'g'ri qoladi.
+/** Hero ichidagi «keyingi o'yin» kartasi va taymer. */
+export default function NextMatch({ kickoff, match }: NextMatchProps) {
+  // Serverdan kelgan sana boshlang'ich qiymat (SSR/SEO uchun). Haqiqiy
+  // o'yin noma'lum bo'lsa taxminiy sana klientda qayta hisoblanadi.
   const [target, setTarget] = useState(() => new Date(kickoff));
   const [left, setLeft] = useState<number | null>(null);
 
   useEffect(() => {
-    // Haqiqiy o'yin ma'lum bo'lsa qayta hisoblash shart emas
-    if (!match) setTarget(getNextKickoff());
-  }, [match]);
+    setTarget(match ? new Date(kickoff) : getNextKickoff());
+  }, [match, kickoff]);
 
   useEffect(() => {
     const tick = () => setLeft(Math.max(0, target.getTime() - Date.now()));
@@ -59,67 +71,46 @@ export default function NextMatch({ kickoff, match }: Props) {
     { v: s % 60, label: "soniya" },
   ];
 
+  // Server va foydalanuvchi qaysi zonada bo'lmasin, Toshkent vaqti chiqadi
+  const local = new Date(target.getTime() + TASHKENT_OFFSET_MS);
+  const home = match?.home ?? MU;
+
   return (
-    <section className="next" id="next">
-      <div className="container">
-        <div className="next__card reveal">
-          <div className="next__label">
-            Keyingi o'yin · {match?.competition ?? "Premer-liga"}
-          </div>
+    <div className="next__card" id="next">
+      <div className="next__label">Keyingi o&apos;yin · {match?.competition ?? "Premer-liga"}</div>
 
-          <div className="next__teams">
-            <div className="team">
-              {match?.homeBadge ? (
-                <img className="team__badge" src={match.homeBadge} alt="" width={74} height={74} />
-              ) : (
-                <div
-                  className={`team__logo${(match?.home ?? MU) === MU ? " team__logo--mu" : ""}`}
-                >
-                  {initials(match?.home ?? MU)}
-                </div>
-              )}
-              <span>{match?.home ?? MU}</span>
-            </div>
-            <div className="next__vs">
-              <span>VS</span>
-              <small suppressHydrationWarning>
-                {target.getDate()}-{MONTHS[target.getMonth()]} ·{" "}
-                {pad(target.getHours())}:{pad(target.getMinutes())}
-              </small>
-            </div>
-            <div className="team">
-              {match?.awayBadge ? (
-                <img className="team__badge" src={match.awayBadge} alt="" width={74} height={74} />
-              ) : (
-                <div className={`team__logo${match?.away === MU ? " team__logo--mu" : ""}`}>
-                  {initials(match?.away ?? "Arsenal")}
-                </div>
-              )}
-              <span>{match?.away ?? "Arsenal"}</span>
-            </div>
-          </div>
-
-          <div className="countdown">
-            {cells.map((c) => (
-              <div key={c.label}>
-                <b suppressHydrationWarning>{pad(c.v)}</b>
-                <span>{c.label}</span>
-              </div>
-            ))}
-          </div>
-
-          <p className="next__note">
-            <MapPin size={15} aria-hidden="true" />
-            {match?.venue || (match?.home === MU ? "Old Trafford" : "Mehmonda")} ·
-            Toshkent vaqti bilan
-          </p>
-
-          <Link href="/tomosha" className="next__watch">
-            <Tv size={16} aria-hidden="true" />
-            Tomosha qilish uchun telekanallar yoki saytlar
-          </Link>
+      <div className="next__teams">
+        <Team name={home} badge={match?.homeBadge} />
+        <div className="next__vs">
+          <span>VS</span>
+          <small>
+            {local.getUTCDate()}-{MONTHS[local.getUTCMonth()]}
+            <br />
+            {pad(local.getUTCHours())}:{pad(local.getUTCMinutes())}
+          </small>
         </div>
+        <Team name={match?.away ?? "Arsenal"} badge={match?.awayBadge} />
       </div>
-    </section>
+
+      <div className="countdown">
+        {cells.map((c) => (
+          <div key={c.label}>
+            {/* key — raqam almashganda animatsiya qaytadan o'ynaydi */}
+            <b key={c.v}>{pad(c.v)}</b>
+            <span>{c.label}</span>
+          </div>
+        ))}
+      </div>
+
+      <p className="next__note">
+        <MapPin size={15} aria-hidden="true" />
+        {match?.venue || (home === MU ? "Old Trafford" : "Mehmonda")} · Toshkent vaqti bilan
+      </p>
+
+      <Link href="/tomosha" className="next__watch">
+        <Tv size={16} aria-hidden="true" />
+        Qayerda ko&apos;rish mumkin
+      </Link>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { competitionLabel, currentApiSeason } from "@/config/football";
+import { archivedPlayerIds, detailsIdResolver } from "./archive";
 import { FIXTURES, LEGENDS, RESULTS, SQUAD, STANDINGS, TIMELINE } from "./data";
 import {
   readFixtures,
@@ -8,6 +9,7 @@ import {
   readSquad,
   readStandings,
 } from "./db-read";
+import { hasFootballKey } from "./football/client";
 import { fetchLastFixtures, fetchNextFixtures } from "./football/fixtures";
 import { fetchSquad } from "./football/players";
 import { fetchLeagueStandings } from "./football/standings";
@@ -38,7 +40,15 @@ import type { Fixture, Legend, Player, Result, Standing, TimelineItem } from "./
  */
 
 export async function getSquad(): Promise<Player[]> {
-  return (await readSquad()) ?? (await fetchSquad()) ?? (await fetchFdSquad()) ?? SQUAD;
+  const players =
+    (await readSquad()) ?? (await fetchSquad()) ?? (await fetchFdSquad()) ?? SQUAD;
+
+  // Statistika sahifasi manba ulangan yoki arxivda yozuv bor bo'lsa ochiladi
+  const archived = await archivedPlayerIds();
+  return players.map((p) => ({
+    ...p,
+    hasStats: p.apiId !== undefined && (hasFootballKey() || archived.has(p.apiId)),
+  }));
 }
 
 /**
@@ -120,7 +130,7 @@ export async function getNextMatch(): Promise<NextMatchInfo | null> {
 }
 
 export interface LastMatchInfo {
-  /** API-Football fixture id — tafsilot sahifasi uchun (bazadan kelsa null) */
+  /** API-Football fixture id — tafsilot sahifasi uchun (manbada ham, arxivda ham bo'lmasa null) */
   fixtureId: number | null;
   utcDate: string;
   home: string;
@@ -157,7 +167,7 @@ export async function getLastMatch(): Promise<LastMatchInfo | null> {
   if (!fromDb) return null;
 
   return {
-    fixtureId: null,
+    fixtureId: (await detailsIdResolver())(fromDb),
     utcDate: fromDb.kickoff.toISOString(),
     home: fromDb.homeTeam,
     away: fromDb.awayTeam,

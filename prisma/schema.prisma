@@ -221,3 +221,29 @@ model Order {
 
   @@index([status, createdAt])
 }
+
+/// Tugagan o'yinning to'liq tafsilotlari (voqealar, tarkiblar, statistika).
+/// API-Football obunasi tugasa ham sahifa shu yozuvdan ochiladi.
+model MatchArchive {
+  /// API-Football fixture id
+  fixtureId Int      @id
+  kickoff   DateTime
+  season    Int
+  /// MatchDetails (types/football.ts), JSON
+  data      String
+  savedAt   DateTime @updatedAt
+
+  @@index([season, kickoff])
+}
+
+/// O'yinchining mavsum statistikasi — MatchArchive bilan bir xil maqsadda
+model PlayerSeasonArchive {
+  /// API-Football o'yinchi id
+  playerId Int
+  season   Int
+  /// PlayerProfile (types/football.ts), JSON
+  data     String
+  savedAt  DateTime @updatedAt
+
+  @@id([playerId, season])
+}

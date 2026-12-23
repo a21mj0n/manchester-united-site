@@ -49,7 +49,7 @@ export default function CompareSelect({ players, p1: p1Prop, p2: p2Prop }: Props
 
   const renderOptions = (excludeId: number | null) =>
     GROUPS.map((g) => {
-      const group = players.filter((p) => p.pos === g.pos && p.apiId && p.apiId !== excludeId);
+      const group = players.filter((p) => p.pos === g.pos && p.hasStats && p.apiId !== excludeId);
       if (group.length === 0) return null;
       return (
         <optgroup key={g.pos} label={g.label}>

@@ -1,6 +1,10 @@
 import { CalendarDays, UserPlus } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+
 import Counter from "./Counter";
+import HeroDepth from "./HeroDepth";
+import NextMatch, { type NextMatchProps } from "./NextMatch";
 
 const STATS = [
   { value: 20, label: "Angliya chempioni" },
@@ -12,58 +16,60 @@ const STATS = [
 const TICKER =
   "GLORY GLORY MAN UNITED ★ THEATRE OF DREAMS ★ OLD TRAFFORD ★ SIR ALEX FERGUSON ★ CLASS OF '92 ★ RED DEVILS UZBEKISTAN ★";
 
-export default function Hero() {
+/** Birinchi ekran: skriptni kutmasdan darhol ko'rinadi (reveal yo'q). */
+export default function Hero({ next }: { next: NextMatchProps }) {
   return (
     <section className="hero" id="hero">
+      <HeroDepth />
       <div className="hero__bg" aria-hidden="true">
+        {/* Surat: Diego.Rabanaque, CC0 —
+            commons.wikimedia.org/wiki/File:Córner_Sir_Alex_Ferguson.jpg */}
+        <Image
+          className="hero__photo"
+          src="/hero/old-trafford-fans.webp"
+          alt=""
+          fill
+          preload
+          sizes="100vw"
+          quality={75}
+        />
         <div className="hero__glow" />
         <div className="hero__stripes" />
       </div>
 
       <div className="container hero__inner">
         <div className="hero__content">
-          <span className="badge reveal">🇺🇿 O'zbekistondagi muxlislar uyushmasi</span>
-          <h1 className="hero__title reveal">
-            <span className="line">GLORY GLORY</span>
+          <span className="badge">🇺🇿 O&apos;zbekistondagi muxlislar uyushmasi</span>
+          <h1 className="hero__title">
+            <span className="line">GLORY GLORY</span>{" "}
             <span className="line line--accent">MAN UNITED</span>
           </h1>
-          <p className="hero__text reveal">
-            Old Traffordgacha 5 700 km. Lekin yurak masofani tanimaydi. Bu sayt —
-            O'zbekistondagi barcha «Qizil iblislar» muxlislari uchun: o'yinlar,
-            tarkib, tarix va birgalikda o'tkaziladigan tomoshalar.
+          <p className="hero__text">
+            Old Traffordgacha 5 700 km. Lekin yurak masofani tanimaydi. O&apos;yinlar,
+            tarkib, tarix va birgalikda o&apos;tkaziladigan tomoshalar — hammasi shu yerda.
           </p>
-          <div className="hero__actions reveal">
-            <a href="#fanclub" className="btn btn--primary">
+          <div className="hero__actions">
+            <Link href="/fanclub" className="btn btn--primary">
               <UserPlus size={18} aria-hidden="true" />
-              Fan-klubga qo'shilish
-            </a>
-            <a href="#next" className="btn btn--ghost">
+              Fan-klubga qo&apos;shilish
+            </Link>
+            <Link href="/matches" className="btn btn--ghost">
               <CalendarDays size={18} aria-hidden="true" />
-              Keyingi o'yin
-            </a>
+              Barcha o&apos;yinlar
+            </Link>
           </div>
-
-          <ul className="hero__stats reveal">
-            {STATS.map((s) => (
-              <li key={s.label}>
-                <Counter to={s.value} />
-                <span>{s.label}</span>
-              </li>
-            ))}
-          </ul>
         </div>
 
-        <div className="hero__visual reveal">
-          <Image
-            src="/assets/crest.svg"
-            alt=""
-            width={400}
-            height={400}
-            className="hero__crest"
-            style={{ height: "auto" }}
-            priority
-          />
-        </div>
+        <NextMatch {...next} />
+
+        <ul className="hero__stats">
+          {STATS.map((s) => (
+            <li key={s.label}>
+              <Counter to={s.value} />
+              <span>{s.label}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="ticker" aria-hidden="true">

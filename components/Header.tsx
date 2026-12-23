@@ -1,23 +1,18 @@
 "use client";
 
-import { Heart, Menu, X } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
-// Tartib sahifadagi bo'limlar ketma-ketligiga mos
-const LINKS = [
-  { href: "#table", label: "Jadval" },
-  { href: "#matches", label: "O'yinlar" },
-  { href: "#squad", label: "Tarkib" },
-  { href: "#news", label: "Yangiliklar" },
-  { href: "#history", label: "Tarix" },
-  { href: "#legends", label: "Afsonalar" },
-];
+import { FANCLUB, isActivePath, MAIN_NAV, MORE_NAV } from "@/config/nav";
 
 export default function Header() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState("");
+  const more = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
@@ -26,29 +21,34 @@ export default function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Scrollspy
+  // «Yana» ro'yxati: tashqariga bosilganda va Escape bilan yopiladi
   useEffect(() => {
-    const sections = document.querySelectorAll<HTMLElement>("section[id]");
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    sections.forEach((s) => io.observe(s));
-    return () => io.disconnect();
-  }, []);
-
-  // Mobil menyu ochiq bo'lganda sahifa skroli bloklanadi
-  useEffect(() => {
-    document.body.classList.toggle("no-scroll", open);
-    return () => document.body.classList.remove("no-scroll");
+    if (!open) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!more.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      more.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [open]);
+
+  const linkClass = (href: string) =>
+    `nav__link${isActivePath(pathname, href) ? " is-active" : ""}`;
+  const current = (href: string) => (isActivePath(pathname, href) ? "page" : undefined);
+  const moreActive = MORE_NAV.some((l) => isActivePath(pathname, l.href));
 
   return (
     <header className={`header${scrolled ? " is-scrolled" : ""}`}>
       <div className="container header__inner">
-        <a href="#hero" className="logo">
+        <Link href="/" className="logo">
           <Image
             src="/assets/crest.svg"
             alt="Red Devils Uzbekistan emblemasi"
@@ -62,50 +62,48 @@ export default function Header() {
             <strong>RED DEVILS</strong>
             <small>Uzbekistan</small>
           </span>
-        </a>
+        </Link>
 
-        <nav className={`nav${open ? " is-open" : ""}`}>
-          {LINKS.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              className={`nav__link${active === l.href.slice(1) ? " is-active" : ""}`}
-              onClick={() => setOpen(false)}
-            >
+        <nav className="nav" aria-label="Asosiy menyu">
+          {MAIN_NAV.map((l) => (
+            <Link key={l.href} href={l.href} className={linkClass(l.href)} aria-current={current(l.href)}>
               {l.label}
-            </a>
+            </Link>
           ))}
-          <a href="/stadium" className="nav__link" onClick={() => setOpen(false)}>
-            Stadion
-          </a>
-          <a href="/shop" className="nav__link" onClick={() => setOpen(false)}>
-            Do'kon
-          </a>
-          <a
-            href="/support"
-            className="nav__link nav__link--support"
-            onClick={() => setOpen(false)}
-          >
-            <Heart size={15} aria-hidden="true" />
-            Qo'llab-quvvatlash
-          </a>
-          <a
-            href="#fanclub"
-            className="nav__link nav__link--cta"
-            onClick={() => setOpen(false)}
-          >
-            Fan-klub
-          </a>
-        </nav>
 
-        <button
-          className="burger"
-          aria-label={open ? "Menyuni yopish" : "Menyu"}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X size={24} /> : <Menu size={24} />}
-        </button>
+          <div className="nav__more" ref={more}>
+            <button
+              type="button"
+              className={`nav__link nav__more-btn${moreActive ? " is-active" : ""}`}
+              aria-expanded={open}
+              aria-controls="nav-more"
+              onClick={() => setOpen((v) => !v)}
+            >
+              Yana
+              <ChevronDown size={15} aria-hidden="true" />
+            </button>
+            {open && (
+              <div className="nav__menu" id="nav-more">
+                {MORE_NAV.map(({ href, label, Icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={isActivePath(pathname, href) ? "is-active" : undefined}
+                    aria-current={current(href)}
+                    onClick={() => setOpen(false)}
+                  >
+                    <Icon size={17} aria-hidden="true" />
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <Link href={FANCLUB.href} className="nav__link nav__link--cta" aria-current={current(FANCLUB.href)}>
+            {FANCLUB.label}
+          </Link>
+        </nav>
       </div>
     </header>
   );

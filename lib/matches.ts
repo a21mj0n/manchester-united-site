@@ -9,9 +9,9 @@
  */
 
 import { competitionLabel, currentApiSeason } from "@/config/football";
+import { archivedSeasonMatches, detailsIdResolver } from "./archive";
 import { fetchSeasonFixtures } from "./football/fixtures";
 import { fetchTeamMatches } from "./footballdata";
-import { apiFixtureId } from "./match-id";
 import { prisma } from "./prisma";
 import type { MatchItem } from "@/types/football";
 
@@ -38,11 +38,9 @@ function dbMatchToItem(m: {
   venue: string | null;
   homeBadge: string | null;
   awayBadge: string | null;
-}): MatchItem {
+}, fixtureId: number | null): MatchItem {
   const local = new Date(m.kickoff.getTime() + TASHKENT_OFFSET_MS);
   const finished = m.homeScore !== null;
-  // API-Football'dan sinxronlangan bo'lsa tafsilot sahifasi ochiladi
-  const fixtureId = apiFixtureId(m.extId);
   return {
     id: fixtureId ?? m.id,
     hasDetails: fixtureId !== null,
@@ -75,12 +73,16 @@ export async function getSeasonMatches(
     return { matches: fromApi, season, source: "api" };
   }
 
-  // Baza faqat joriy ma'lumotni saqlaydi — eski mavsumga zaxira yo'q
-  if (season === currentApiSeason()) {
+  // Eski mavsumga zaxira — arxivlangan o'yinlar; joriysi bazada to'liqroq
+  if (season !== currentApiSeason()) {
+    const archived = await archivedSeasonMatches(season);
+    if (archived.length > 0) return { matches: archived, season, source: "db" };
+  } else {
+    const detailsId = await detailsIdResolver();
     try {
       const rows = await prisma.match.findMany({ orderBy: { kickoff: "asc" } });
       if (rows.length > 0) {
-        return { matches: rows.map(dbMatchToItem), season, source: "db" };
+        return { matches: rows.map((m) => dbMatchToItem(m, detailsId(m))), season, source: "db" };
       }
     } catch (error) {
       console.error("[matches] baza o'qilmadi:", error);
@@ -88,8 +90,8 @@ export async function getSeasonMatches(
 
     const fromFd = await fetchTeamMatches(season);
     if (fromFd && fromFd.length > 0) {
-      const items = fromFd.map((m) =>
-        dbMatchToItem({
+      const items = fromFd.map((m) => {
+        const row = {
           id: m.id,
           extId: `fd:${m.id}`,
           kickoff: m.kickoff,
@@ -101,8 +103,9 @@ export async function getSeasonMatches(
           venue: null,
           homeBadge: m.homeCrest,
           awayBadge: m.awayCrest,
-        }),
-      );
+        };
+        return dbMatchToItem(row, detailsId(row));
+      });
       return { matches: items, season, source: "fd" };
     }
   }

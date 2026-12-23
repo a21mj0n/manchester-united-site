@@ -1,3 +1,5 @@
+import { fillArchive } from "../archive";
+import { localizePhotos } from "../photos";
 import { prisma } from "../prisma";
 import { fetchSquad } from "../football/players";
 import { fetchFixtures, fetchResults, fetchStandings } from "../sportsdb";
@@ -589,6 +591,42 @@ async function syncStandings(badges: Map<string, string>): Promise<SectionResult
   };
 }
 
+/* ---------------- Rasmlar va arxiv ---------------- */
+
+async function syncPhotos(): Promise<SectionResult> {
+  const { downloaded, failed } = await localizePhotos();
+  return {
+    section: "rasmlar",
+    ok: failed === 0,
+    count: downloaded,
+    message: failed
+      ? `${downloaded} tasi yuklandi, ${failed} tasi yuklanmadi`
+      : downloaded
+        ? `${downloaded} tasi yuklandi`
+        : "hammasi allaqachon serverda",
+  };
+}
+
+/** API-Football obunasi borligida statistikani o'zimizga saqlab qo'yamiz. */
+async function syncArchive(): Promise<SectionResult> {
+  const run = await fillArchive();
+  if (!run) {
+    return {
+      section: "arxiv",
+      ok: true,
+      count: 0,
+      message: "joriy mavsum tarifda yopiq — o'tkazib yuborildi",
+    };
+  }
+  const left = run.pending > 0 ? ` · ${run.pending} o'yin keyingi yurishda` : "";
+  return {
+    section: "arxiv",
+    ok: true,
+    count: run.matches + run.players,
+    message: `${run.matches} o'yin, ${run.players} o'yinchi${left}`,
+  };
+}
+
 /* ---------------- Umumiy yurish ---------------- */
 
 export async function runSync(): Promise<{ ok: boolean; sections: SectionResult[]; logId: number }> {
@@ -636,8 +674,10 @@ export async function runSync(): Promise<{ ok: boolean; sections: SectionResult[
 
   const tasks: (() => Promise<SectionResult>)[] = [
     syncSquad,
+    syncPhotos,
     () => syncMatches(badges),
     () => syncStandings(badges),
+    ...(hasFootballKey() ? [syncArchive] : []),
     async () => {
       const deleted = await pruneVisits();
       return {

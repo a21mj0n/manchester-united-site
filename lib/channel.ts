@@ -324,7 +324,7 @@ interface NewsLike {
 
 /** Yangilik posti: sarlavha, qisqa matn va havola (manba yoki sayt). */
 export function buildNewsPost(n: NewsLike): string {
-  const link = n.sourceUrl ?? `${SITE_URL}/#news`;
+  const link = n.sourceUrl ?? `${SITE_URL}/news`;
   const lines = [`📰 <b>${escapeHtml(n.title)}</b>`];
   if (n.excerpt.trim()) lines.push("", escapeHtml(n.excerpt.trim()));
   lines.push(
