@@ -105,6 +105,43 @@ export async function apiGet<T>(
   }
 }
 
+/**
+ * Fon so'rovlari orasidagi masofa: daqiqasiga 150 ta. Limit daqiqasiga 300,
+ * qolgan yarmi saytga kirgan odamlar so'rovlari uchun bo'sh turadi.
+ */
+const BACKGROUND_GAP_MS = 400;
+let nextBackgroundAt = 0;
+
+async function backgroundSlot(): Promise<void> {
+  const at = Math.max(Date.now(), nextBackgroundAt);
+  nextBackgroundAt = at + BACKGROUND_GAP_MS;
+  await new Promise((resolve) => setTimeout(resolve, at - Date.now()));
+}
+
+/**
+ * Keshsiz GET — faqat fon vazifalari uchun (karyera yig'ish): javoblari katta
+ * va bir marta o'qiladi, Next.js keshini to'ldirishi shart emas.
+ * Limit va xato to'xtatishlari apiGet bilan bir xil, ustiga sekinlatilgan.
+ */
+export async function apiGetBackground<T>(
+  endpoint: string,
+  params: Record<string, string | number>,
+): Promise<T[] | null> {
+  const key = process.env.FOOTBALL_API_KEY;
+  if (!key) return null;
+
+  const query = new URLSearchParams(
+    Object.entries(params).map(([k, v]) => [k, String(v)]),
+  ).toString();
+  try {
+    await backgroundSlot();
+    return (await requestOnce<T>(endpoint, `${BASE}/${endpoint}?${query}`, `${endpoint}?${query}`, key)).data;
+  } catch (error) {
+    if (!(error instanceof Paused)) console.error(`[football] ${endpoint}:`, error);
+    return null;
+  }
+}
+
 function requestOnce<T>(
   endpoint: string,
   url: string,

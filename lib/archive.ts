@@ -141,15 +141,33 @@ async function saveProfile(p: PlayerProfile): Promise<void> {
  * unda arxivdagi yangisi ustun turadi.
  */
 export async function getPlayerProfile(playerId: number): Promise<PlayerProfile | null> {
-  const [fresh, row] = await Promise.all([
+  const [fresh, row, player] = await Promise.all([
     fetchLatestPlayerProfile(playerId),
     prisma.playerSeasonArchive.findFirst({ where: { playerId }, orderBy: { season: "desc" } }),
+    prisma.player.findUnique({ where: { apiId: playerId }, select: { num: true } }),
   ]);
   if (fresh) await saveProfile(fresh);
 
   const profile =
     row && (!fresh || row.season > fresh.season) ? (JSON.parse(row.data) as PlayerProfile) : fresh;
-  return profile && { ...profile, photo: await localPhoto(profile.photo) };
+  return (
+    profile && {
+      ...profile,
+      // Tarkibdagi raqam ustun: statistikada terma jamoaniki turishi mumkin
+      number: player?.num || profile.number,
+      age: ageFrom(profile.birthDate) ?? profile.age,
+      photo: await localPhoto(profile.photo),
+    }
+  );
+}
+
+/** Manbadagi yosh kechikib yangilanadi, tug'ilgan sanadan hisoblaymiz. */
+function ageFrom(birthDate: string | null, now: Date = new Date()): number | null {
+  const [year, month, day] = (birthDate ?? "").split("-").map(Number);
+  if (!year || !month || !day) return null;
+  const hadBirthday =
+    now.getUTCMonth() + 1 > month || (now.getUTCMonth() + 1 === month && now.getUTCDate() >= day);
+  return now.getUTCFullYear() - year - (hadBirthday ? 0 : 1);
 }
 
 /** Statistikasi arxivda bor o'yinchilar (API-Football id'lari). */

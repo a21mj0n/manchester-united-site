@@ -2,11 +2,21 @@ import { ArrowLeftRight, CalendarDays, Flag, Ruler, Weight } from "lucide-react"
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import CareerMap from "@/components/player/CareerMap";
+import FormChart from "@/components/player/FormChart";
+import SeasonTable from "@/components/player/SeasonTable";
 import SubpageShell from "@/components/SubpageShell";
-import { competitionLabel, currentApiSeason } from "@/config/football";
+import {
+  competitionLabel,
+  currentApiSeason,
+  isFriendly,
+  MANCHESTER_UNITED_TEAM_ID,
+} from "@/config/football";
 import { getPlayerProfile } from "@/lib/archive";
+import { getPlayerCareer } from "@/lib/career";
 import { hasFootballKey } from "@/lib/football/client";
-import type { PlayerCompetitionStats } from "@/types/football";
+import { aggregateStats } from "@/lib/football/compare";
+import type { FormMatch, PlayerCompetitionStats } from "@/types/football";
 
 export const metadata: Metadata = {
   title: "Futbolchi statistikasi — Red Devils Uzbekistan",
@@ -29,49 +39,48 @@ function withUnit(value: string, unit: string): string {
   return /[a-z]/i.test(value) ? value : `${value} ${unit}`;
 }
 
-function StatCell({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div className="pstat">
-      <b>{value}</b>
-      <span>{label}</span>
-    </div>
-  );
+/** Mavsum statistikasi jamoalar bo'yicha: United birinchi, terma jamoa alohida */
+function groupByTeam(competitions: PlayerCompetitionStats[]) {
+  const groups = new Map<number | undefined, PlayerCompetitionStats[]>();
+  for (const c of competitions) {
+    // Klubning o'rtoqlik o'yinlari hisobga kirmaydi, terma jamoaniki qoladi
+    if (isFriendly(c.competition) && (!c.teamId || c.teamId === MANCHESTER_UNITED_TEAM_ID)) continue;
+    groups.set(c.teamId, [...(groups.get(c.teamId) ?? []), c]);
+  }
+  return [...groups.entries()]
+    .map(([teamId, stats]) => ({
+      teamId,
+      // Eski arxiv yozuvlarida jamoa ko'rsatilmagan
+      team: stats[0].team ?? "Barcha musobaqalar",
+      stats,
+    }))
+    .sort(
+      (x, y) =>
+        Number(y.teamId === MANCHESTER_UNITED_TEAM_ID) -
+        Number(x.teamId === MANCHESTER_UNITED_TEAM_ID),
+    );
 }
 
-function CompetitionBlock({ s, isGK }: { s: PlayerCompetitionStats; isGK: boolean }) {
+/**
+ * Manbaning musobaqa bo'yicha o'rtacha reytingi ba'zan noto'g'ri keladi
+ * (o'yinlarida 6.0-6.9 olgan o'yinchiga 4.89), shuning uchun o'yinlar ma'lum
+ * bo'lsa o'rtachani ulardan hisoblaymiz.
+ */
+function withMatchRatings(stats: PlayerCompetitionStats[], form: FormMatch[]) {
+  return stats.map((s) => {
+    const rated = form.filter((m) => m.competition === competitionLabel(s.competition));
+    if (s.teamId !== MANCHESTER_UNITED_TEAM_ID || rated.length === 0) return s;
+    const average = rated.reduce((sum, m) => sum + m.rating, 0) / rated.length;
+    return { ...s, rating: average.toFixed(2) };
+  });
+}
+
+function KeyNumber({ label, value }: { label: string; value: string | number }) {
   return (
-    <section className="detail-block">
-      <h2>{competitionLabel(s.competition)}</h2>
-      <div className="pstat-grid">
-        <StatCell label="O'yinlar" value={s.appearances} />
-        <StatCell label="Asosiy tarkibda" value={s.lineups} />
-        <StatCell label="Daqiqalar" value={s.minutes} />
-        {s.rating && <StatCell label="Reyting" value={s.rating} />}
-        <StatCell label="Gollar" value={s.goals} />
-        <StatCell label="Golli uzatmalar" value={s.assists} />
-        {isGK ? (
-          <>
-            <StatCell label="Seyvlar" value={s.saves} />
-            <StatCell label="O'tkazilgan gollar" value={s.conceded} />
-          </>
-        ) : (
-          <>
-            <StatCell label="Zarbalar (aniq)" value={`${s.shots} (${s.shotsOn})`} />
-            <StatCell label="Driblinglar" value={s.dribblesWon} />
-          </>
-        )}
-        <StatCell label="Uzatmalar" value={s.passes} />
-        <StatCell label="Kalit uzatmalar" value={s.keyPasses} />
-        {s.passAccuracy !== null && (
-          <StatCell label="Uzatma aniqligi" value={`${s.passAccuracy}%`} />
-        )}
-        <StatCell label="To'p olib qo'yish" value={s.tackles} />
-        <StatCell label="Uzilishlar" value={s.interceptions} />
-        <StatCell label="Yakkama-yakka (yutuq)" value={s.duelsWon} />
-        <StatCell label="Sariq kartochka" value={s.yellow} />
-        <StatCell label="Qizil kartochka" value={s.red} />
-      </div>
-    </section>
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
   );
 }
 
@@ -82,10 +91,10 @@ export default async function PlayerPage({
 }) {
   const { id } = await params;
   const playerId = Number(id);
-  const profile =
+  const [profile, career] =
     Number.isInteger(playerId) && playerId > 0
-      ? await getPlayerProfile(playerId)
-      : null;
+      ? await Promise.all([getPlayerProfile(playerId), getPlayerCareer(playerId)])
+      : [null, null];
 
   if (!profile) {
     return (
@@ -109,11 +118,16 @@ export default async function PlayerPage({
   const isGK = profile.position === "Goalkeeper";
   // Joriy mavsum manbada yopiq bo'lsa eskiroq mavsum ko'rsatiladi
   const isOlderSeason = profile.season !== currentApiSeason();
+  const seasonLabel = `${profile.season}/${String(profile.season + 1).slice(2)}`;
+  const teams = groupByTeam(
+    isOlderSeason ? profile.competitions : withMatchRatings(profile.competitions, career?.form ?? []),
+  );
+  const totals = teams.length > 0 ? aggregateStats(teams[0].stats) : null;
 
   return (
     <SubpageShell
       title={profile.name}
-      sub={`${profile.season}/${String(profile.season + 1).slice(2)} mavsumi statistikasi`}
+      sub={career ? `Karyerasi va ${seasonLabel} mavsumi` : `${seasonLabel} mavsumi statistikasi`}
       backHref="/squad"
     >
       <div className="player-hero">
@@ -155,6 +169,25 @@ export default async function PlayerPage({
             </Link>
           </p>
         </div>
+        {totals && (
+          <dl className="player-hero__nums" aria-label={`${teams[0].team}, ${seasonLabel} mavsumi`}>
+            <KeyNumber label="o'yin" value={totals.appearances} />
+            {isGK ? (
+              <>
+                <KeyNumber label="seyv" value={totals.saves} />
+                <KeyNumber label="o'tkazgan gol" value={totals.conceded} />
+              </>
+            ) : (
+              <>
+                <KeyNumber label="gol" value={totals.goals} />
+                <KeyNumber label="golli uzatma" value={totals.assists} />
+              </>
+            )}
+            {totals.rating !== null && (
+              <KeyNumber label="reyting" value={totals.rating.toFixed(2)} />
+            )}
+          </dl>
+        )}
       </div>
 
       {isOlderSeason && (
@@ -164,11 +197,31 @@ export default async function PlayerPage({
         </p>
       )}
 
-      {profile.competitions.length === 0 ? (
+      {career && career.clubs.length > 0 && (
+        <section className="detail-block">
+          <h2>Klublari va o&apos;rinlari</h2>
+          <CareerMap clubs={career.clubs} isGK={isGK} />
+        </section>
+      )}
+
+      {career && career.form.length > 0 && (
+        <section className="detail-block">
+          <h2>So&apos;nggi o&apos;yinlari</h2>
+          <FormChart form={career.form} />
+        </section>
+      )}
+
+      {teams.length === 0 ? (
         <p className="note">Bu mavsumda o&apos;ynalgan o&apos;yinlar bo&apos;yicha ma&apos;lumot hali yo&apos;q.</p>
       ) : (
-        profile.competitions.map((s) => (
-          <CompetitionBlock key={s.competition} s={s} isGK={isGK} />
+        teams.map((t, i) => (
+          <SeasonTable
+            key={t.teamId ?? "all"}
+            title={`${t.team} · ${seasonLabel}`}
+            stats={t.stats}
+            position={profile.position}
+            collapsed={i > 0}
+          />
         ))
       )}
     </SubpageShell>

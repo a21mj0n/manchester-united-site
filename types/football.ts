@@ -7,6 +7,8 @@
  * o'zgarsa faqat mapping qatlami tuzatiladi.
  */
 
+import type { ZoneCounts } from "@/lib/football/zones";
+
 /* =============== Raw API type'lar =============== */
 
 export interface ApiTeamRef {
@@ -124,6 +126,35 @@ export interface ApiPlayerCompetitionStats {
   penalty: { scored: number | null; missed: number | null; saved: number | null };
 }
 
+/** GET teams — transferlar ro'yxatida yo'q jamoalarni aniqlash uchun */
+export interface ApiTeamInfo {
+  team: { id: number; name: string; national: boolean };
+}
+
+export interface ApiTransfers {
+  transfers: {
+    date: string;
+    type: string | null;
+    teams: { in: Partial<ApiTeamRef>; out: Partial<ApiTeamRef> };
+  }[];
+}
+
+/** GET fixtures?ids= — bitta so'rovda 20 tagacha o'yin, tarkib va reyting bilan */
+export interface ApiFixtureFull extends ApiFixture {
+  events?: ApiEvent[];
+  lineups?: ApiLineup[];
+  players?: {
+    team: ApiTeamRef;
+    players: {
+      player: { id: number };
+      statistics: {
+        games: { minutes: number | null; rating: string | null };
+        goals: { total: number | null; assists: number | null };
+      }[];
+    }[];
+  }[];
+}
+
 /* =============== Domain type'lar =============== */
 
 /** O'yin holati — filtrlash uchun soddalashtirilgan guruh */
@@ -217,6 +248,9 @@ export interface MatchDetails {
 
 export interface PlayerCompetitionStats {
   competition: string;
+  /** Qaysi jamoada o'ynagani; eski arxiv yozuvlarida bo'lmaydi */
+  teamId?: number;
+  team?: string;
   competitionLogo: string | null;
   appearances: number;
   lineups: number;
@@ -260,4 +294,51 @@ export interface PlayerProfile {
   number: number | null;
   season: number;
   competitions: PlayerCompetitionStats[];
+}
+
+/* =============== Karyera =============== */
+
+/** Bitta klubdagi bitta mavsum */
+export interface CareerSeason {
+  season: number;
+  teamId: number;
+  team: string;
+  logo: string | null;
+  appearances: number;
+  goals: number;
+  assists: number;
+  /** Asosiy tarkibda, o'rni ma'lum bo'lgan o'yinlar: zona → soni */
+  zones: ZoneCounts;
+}
+
+export interface CareerMove {
+  date: string;
+  /** Manbadagi ko'rinishi: "€ 50M", "Loan", "Free", "N/A" */
+  type: string | null;
+  inId: number | null;
+  outId: number | null;
+}
+
+export interface FormMatch {
+  fixtureId: number;
+  date: string;
+  opponent: string;
+  isHome: boolean;
+  /** United hisobi birinchi: "3-2" */
+  score: string;
+  competition: string;
+  minutes: number;
+  rating: number;
+  goals: number;
+  assists: number;
+}
+
+export interface PlayerCareer {
+  playerId: number;
+  /** Yakunlangan mavsumlar: qayta so'ralmaydi */
+  doneSeasons: number[];
+  seasons: CareerSeason[];
+  moves: CareerMove[];
+  /** United'ning joriy mavsumdagi baholangan o'yinlari, eskidan yangiga */
+  form: FormMatch[];
 }

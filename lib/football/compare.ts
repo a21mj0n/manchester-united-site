@@ -64,7 +64,7 @@ const SUM_KEYS = [
   "conceded",
 ] as const;
 
-export function aggregateStats(profile: PlayerProfile): AggregatedStats {
+export function aggregateStats(competitions: PlayerCompetitionStats[]): AggregatedStats {
   const total = Object.fromEntries(SUM_KEYS.map((k) => [k, 0])) as Record<
     (typeof SUM_KEYS)[number],
     number
@@ -75,7 +75,7 @@ export function aggregateStats(profile: PlayerProfile): AggregatedStats {
   let accuracyWeight = 0;
   let accuracySum = 0;
 
-  for (const c of profile.competitions) {
+  for (const c of competitions) {
     for (const k of SUM_KEYS) total[k] += c[k];
 
     if (c.rating !== null && c.minutes > 0) {

@@ -247,3 +247,13 @@ model PlayerSeasonArchive {
 
   @@id([playerId, season])
 }
+
+/// O'yinchining klublardagi yo'li va maydondagi o'rinlari.
+/// O'tgan mavsumlar bir marta yig'iladi, keyin faqat joriysi yangilanadi.
+model PlayerCareerArchive {
+  /// API-Football o'yinchi id
+  playerId Int      @id
+  /// PlayerCareer (types/football.ts), JSON
+  data     String
+  savedAt  DateTime @updatedAt
+}

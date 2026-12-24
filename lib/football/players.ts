@@ -70,6 +70,8 @@ function n(value: number | null | undefined): number {
 function mapCompetitionStats(s: ApiPlayerProfile["statistics"][number]): PlayerCompetitionStats {
   return {
     competition: s.league.name ?? "Musobaqa",
+    teamId: s.team.id,
+    team: s.team.name,
     competitionLogo: s.league.logo ?? null,
     appearances: n(s.games.appearences),
     lineups: n(s.games.lineups),
@@ -122,7 +124,13 @@ export async function fetchPlayerProfile(
     .map(mapCompetitionStats)
     .sort((a, b) => b.minutes - a.minutes);
 
-  const main = profile.statistics[0];
+  // Birinchi qator terma jamoaniki bo'lishi mumkin — raqam klubdagisi bo'lsin
+  const main =
+    profile.statistics.find(
+      (s) => s.team.id === MANCHESTER_UNITED_TEAM_ID && s.games.number !== null,
+    ) ??
+    profile.statistics.find((s) => s.team.id === MANCHESTER_UNITED_TEAM_ID) ??
+    profile.statistics[0];
 
   return {
     id: profile.player.id,

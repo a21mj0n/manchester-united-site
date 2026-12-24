@@ -46,6 +46,11 @@ export const COMPETITION_LABELS: Record<string, string> = {
   "Euro Championship": "Yevropa chempionati",
   "World Cup": "Jahon chempionati",
   "World Cup - Qualification Europe": "JCh saralashi (Yevropa)",
+  "World Cup - Qualification South America": "JCh saralashi (J. Amerika)",
+  "World Cup - Qualification Africa": "JCh saralashi (Afrika)",
+  "World Cup - Qualification CONCACAF": "JCh saralashi (KONKAKAF)",
+  "Africa Cup of Nations": "Afrika kubogi",
+  "Copa America": "Amerika kubogi",
   "Euro Championship - Qualification": "Yevro saralashi",
   "Friendlies": "O'rtoqlik o'yini",
   "Club Friendlies": "O'rtoqlik o'yini",
@@ -57,6 +62,14 @@ export const COMPETITION_LABELS: Record<string, string> = {
   "English League Cup": "Liga kubogi (EFL)",
   "UEFA Europa Conference League": "Konferensiya ligasi",
 };
+
+/**
+ * O'rtoqlik o'yinlari futbolchi hisobiga va o'rinlariga qo'shilmaydi:
+ * ularda tarkib tajriba uchun tuziladi.
+ */
+export function isFriendly(competition: string | null): boolean {
+  return /friendl|summer series/i.test(competition ?? "");
+}
 
 export function competitionLabel(apiName: string): string {
   return COMPETITION_LABELS[apiName] ?? apiName;

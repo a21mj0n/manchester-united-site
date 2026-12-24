@@ -116,8 +116,8 @@ function BarSection({ title, children }: { title: string; children: React.ReactN
 const f1 = (v: number) => v.toFixed(1);
 
 function Comparison({ a, b }: { a: PlayerProfile; b: PlayerProfile }) {
-  const sa = aggregateStats(a);
-  const sb = aggregateStats(b);
+  const sa = aggregateStats(a.competitions);
+  const sb = aggregateStats(b.competitions);
 
   const gkA = isGoalkeeper(a);
   const gkB = isGoalkeeper(b);

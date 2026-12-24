@@ -1,4 +1,5 @@
 import { fillArchive } from "../archive";
+import { startCareerFill } from "../career";
 import { localizePhotos } from "../photos";
 import { prisma } from "../prisma";
 import { fetchSquad } from "../football/players";
@@ -618,12 +619,13 @@ async function syncArchive(): Promise<SectionResult> {
       message: "joriy mavsum tarifda yopiq — o'tkazib yuborildi",
     };
   }
+  startCareerFill();
   const left = run.pending > 0 ? ` · ${run.pending} o'yin keyingi yurishda` : "";
   return {
     section: "arxiv",
     ok: true,
     count: run.matches + run.players,
-    message: `${run.matches} o'yin, ${run.players} o'yinchi${left}`,
+    message: `${run.matches} o'yin, ${run.players} o'yinchi${left} · karyeralar fonda yangilanmoqda`,
   };
 }
 

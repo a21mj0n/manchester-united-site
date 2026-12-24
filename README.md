@@ -233,6 +233,7 @@ tarkib football-data.org'dan keladi, tafsilot va statistika sahifalari esa
 | Turnir jadvali | `standings?league=39&season=…` | 15 daqiqa |
 | Jamoa tarkibi | `players/squads?team=33` | 24 soat |
 | Futbolchi statistikasi | `players?id=…&season=…` | 6 soat |
+| Futbolchi karyerasi | `players/seasons`, `transfers`, `players`, `fixtures?ids=…` | bazada, fonda yangilanadi |
 | Jonli o'yin | `fixtures?live=all` | 2 daqiqa |
 
 Kesh muddatlari `config/football.ts` dagi `CACHE` da — bir joyda
@@ -245,6 +246,24 @@ chapdan o'ngga hujum qiladi, mehmonlar teskarisiga, shuning uchun
 mehmon jamoada ustunlar teskari o'qiladi
 ([components/LineupPitch.tsx](components/LineupPitch.tsx)).
 Manba `grid` bermagan o'yinlarda faqat ro'yxat ko'rsatiladi.
+
+### Futbolchi karyerasi
+
+Futbolchi sahifasidagi klublar, maydondagi o'rinlar va o'yinlar reytingi
+`PlayerCareerArchive` jadvalidan o'qiladi, sahifa ochilganda API chaqirilmaydi.
+Kunlik sinxronizatsiya uni fonda to'ldiradi ([lib/career.ts](lib/career.ts)):
+birinchi yurish bir necha daqiqa oladi, yakunlangan mavsumlar qayta
+so'ralmaydi. Fon so'rovlari daqiqasiga 150 tadan oshmaydi.
+
+Manbadagi uchta xato shu yerda chetlab o'tiladi:
+
+- `grid` faqat 2022/23 mavsumidan ishonchli; undan oldingi o'yinlarda
+  faqat chiziq (himoya, yarim himoya, hujum) ko'rsatiladi
+  ([lib/football/zones.ts](lib/football/zones.ts));
+- o'yinchi keyin o'tgan klubiga ham yozib yuboriladi — tarkiblarda
+  uchramagan klub tashlab ketiladi;
+- mavsum hisobi ba'zan oshirib yoziladi — o'yin va gollar tarkib va
+  voqealardan sanaladi, manba hisobi faqat o'yinlar chala bo'lsa olinadi.
 
 ### Team ID va mavsum
 
